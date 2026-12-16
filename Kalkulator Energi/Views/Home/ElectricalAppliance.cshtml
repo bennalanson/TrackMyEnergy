@@ -1,0 +1,4417 @@
+﻿@model Kalkulator_Energi.Models.ElectricalApplianceModel
+
+<style>
+    /* 1. Smart Scrollbar: Only show when content actually exceeds viewport height */
+    html {
+        overflow-y: auto;
+        height: auto;
+    }
+
+    body {
+        background-color: #070b12 !important;
+        background-image: radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.11) 0%, transparent 48%), radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.11) 0%, transparent 48%), linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+        color: #f1f5f9 !important;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        margin-bottom: 0 !important;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #070b12;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #f59e0b, #38bdf8);
+        border-radius: 999px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fbbf24;
+        }
+
+    body > .container {
+        flex: 1 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* 2. Top Navbar & Bottom Footer Cleanup (Exact Original Height Preserved) */
+    header {
+        position: relative;
+        z-index: 2;
+    }
+
+        header .navbar {
+            background-color: rgba(10, 15, 26, 0.94) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.3) !important;
+            padding-top: 0.6rem;
+            padding-bottom: 0.6rem;
+        }
+
+            header .navbar .navbar-brand {
+                display: inline-flex !important;
+                align-items: center;
+                gap: 8px;
+                line-height: 1.2;
+                color: #f59e0b !important;
+                font-weight: 800;
+                font-size: 1.2rem;
+                letter-spacing: 0.5px;
+                pointer-events: none !important;
+                cursor: default !important;
+                user-select: none;
+            }
+
+    .brand-eco-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.45));
+    }
+
+    .brand-name-accent {
+        color: #fbbf24;
+    }
+
+    header .navbar .navbar-nav,
+    header .navbar .navbar-toggler {
+        display: none !important;
+    }
+
+    /* Top-right Language Switcher Pill */
+    .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        background: #090e1a;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+        margin-left: auto;
+        box-shadow: 0 0 14px rgba(245, 158, 11, 0.18);
+    }
+
+    .lang-btn {
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        padding: 4px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #070b12;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .lang-btn:not(.active):hover {
+            color: #ffffff;
+        }
+
+    footer.footer {
+        position: relative !important;
+        z-index: 2;
+        flex-shrink: 0;
+        background-color: rgba(10, 15, 26, 0.94);
+        color: #94a3b8 !important;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.4px;
+        padding: 0.75rem 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .footer-brand-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    /* 3. Full-screen Particle & Typing Sparks Canvas */
+    #energyParticles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* 4. Sleek Welcome Splash Overlay */
+    #energySplash {
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72) 0%, rgba(5, 8, 15, 0.86) 100%);
+        backdrop-filter: blur(3px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        cursor: pointer;
+        user-select: none;
+        transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+        #energySplash.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+    .splash-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .splash-core {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(245, 158, 11, 0.1);
+        border: 2px solid rgba(245, 158, 11, 0.5);
+        box-shadow: 0 0 45px rgba(245, 158, 11, 0.3), inset 0 0 28px rgba(56, 189, 248, 0.25);
+        margin-bottom: 1.8rem;
+        animation: coreBreathe 1.8s ease-in-out infinite;
+    }
+
+    .splash-ring {
+        position: absolute;
+        inset: -12px;
+        border-radius: 50%;
+        border: 2.5px solid transparent;
+        border-top-color: #f59e0b;
+        border-right-color: #38bdf8;
+        animation: spinRing 2.2s linear infinite;
+    }
+
+    @@keyframes spinRing {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes coreBreathe {
+        0%, 100% {
+            transform: scale(0.97);
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.28);
+        }
+
+        50% {
+            transform: scale(1.04);
+            box-shadow: 0 0 60px rgba(56, 189, 248, 0.48);
+        }
+    }
+
+    .splash-subtitle {
+        font-size: clamp(1.05rem, 2vw, 1.35rem);
+        font-weight: 700;
+        letter-spacing: 5px;
+        text-transform: uppercase;
+        color: #38bdf8;
+        margin-bottom: 0.55rem;
+        opacity: 0;
+        animation: slowReveal 0.9s ease forwards 0.15s;
+    }
+
+    .splash-title {
+        font-size: clamp(2.35rem, 5.5vw, 4rem);
+        font-weight: 900;
+        letter-spacing: 1.5px;
+        color: #ffffff;
+        margin-bottom: 2.6rem;
+        text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        animation: slowReveal 1.1s ease forwards 0.35s;
+    }
+
+        .splash-title span {
+            background: linear-gradient(90deg, #f59e0b, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+    @@keyframes slowReveal {
+        0% {
+            opacity: 0;
+            transform: translateY(14px) scale(0.98);
+            filter: blur(4px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    .splash-skip-prompt {
+        font-size: clamp(1rem, 1.8vw, 1.25rem);
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #e2e8f0;
+        text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+        animation: floatUpDown 2.2s ease-in-out infinite;
+    }
+
+    @@keyframes floatUpDown {
+        0%, 100% {
+            transform: translateY(0px);
+            opacity: 0.55;
+        }
+
+        50% {
+            transform: translateY(-9px);
+            opacity: 1;
+            text-shadow: 0 0 24px rgba(245, 158, 11, 0.85);
+        }
+    }
+
+    /* 4b. Custom In-Site Modal Dialog (Replaces White Browser localhost confirm/alert) */
+    .tme-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10500;
+        background: rgba(4, 7, 14, 0.78);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+        .tme-modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+    .tme-modal-card {
+        width: 100%;
+        max-width: 420px;
+        background: linear-gradient(165deg, #0f172a 0%, #090e1a 100%);
+        border: 1px solid rgba(245, 158, 11, 0.5);
+        border-top: 4px solid #ef4444;
+        border-radius: 14px;
+        padding: 1.5rem 1.6rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(239, 68, 68, 0.16);
+        transform: translateY(12px) scale(0.96);
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+        .tme-modal-card.alert-mode {
+            border-top-color: #f59e0b;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(245, 158, 11, 0.18);
+        }
+
+    .tme-modal-backdrop.open .tme-modal-card {
+        transform: translateY(0) scale(1);
+    }
+
+    .tme-modal-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0.85rem;
+    }
+
+    .tme-modal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #f87171;
+    }
+
+    .tme-modal-card.alert-mode .tme-modal-icon {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #fbbf24;
+    }
+
+    .tme-modal-title {
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: 0.3px;
+    }
+
+    .tme-modal-brand-tag {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #38bdf8;
+    }
+
+    .tme-modal-body {
+        font-size: 0.96rem;
+        line-height: 1.55;
+        color: #cbd5e1;
+        margin-bottom: 1.4rem;
+    }
+
+    .tme-modal-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.65rem;
+    }
+
+    .tme-btn-cancel {
+        background: rgba(148, 163, 184, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 0.5rem 1.15rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+        .tme-btn-cancel:hover {
+            background: rgba(148, 163, 184, 0.24);
+            color: #ffffff;
+        }
+
+    .tme-btn-confirm-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border: none;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.9rem;
+        padding: 0.52rem 1.25rem;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .tme-btn-confirm-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.65);
+        }
+
+    .tme-btn-confirm-amber {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border: none;
+        color: #090d16;
+        font-weight: 800;
+        font-size: 0.9rem;
+        padding: 0.52rem 1.35rem;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .tme-btn-confirm-amber:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(245, 158, 11, 0.65);
+        }
+
+    .energy-wrapper {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Print-Only Branded Masthead & Footer (Hidden on Screen) */
+    .print-report-masthead,
+    .print-report-footer {
+        display: none;
+    }
+
+    /* 5. Clean Telemetry Title Header */
+    .energy-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.15rem;
+        padding: 0.9rem 1.4rem;
+        background: linear-gradient(90deg, rgba(15, 23, 42, 0.92) 0%, rgba(17, 24, 39, 0.85) 100%);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        border-left: 5px solid #f59e0b;
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .title-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .voltage-icon-box {
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.18));
+        border: 1px solid rgba(245, 158, 11, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 22px rgba(245, 158, 11, 0.32);
+    }
+
+    .energy-header h2 {
+        font-weight: 800;
+        font-size: 1.65rem;
+        letter-spacing: 0.3px;
+        margin: 0;
+        color: #ffffff;
+    }
+
+        .energy-header h2 span {
+            color: #38bdf8;
+        }
+
+    .grid-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        color: #e2e8f0;
+    }
+
+    .pulse-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background-color: #f59e0b;
+        box-shadow: 0 0 10px #f59e0b;
+        animation: pulseGlow 1.6s infinite;
+    }
+
+    @@keyframes pulseGlow {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.4;
+            transform: scale(1.4);
+        }
+    }
+
+    /* 6. Technical Control Panel */
+    .control-panel {
+        position: relative;
+        z-index: 5;
+        background: rgba(13, 19, 33, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        margin-bottom: 1.15rem;
+    }
+
+    .input-control-panel {
+        z-index: 40 !important;
+        overflow: visible !important;
+    }
+
+    .control-panel .form-label {
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .editable-hint-tag {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: 0.2px;
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 999px;
+        padding: 1px 8px;
+        opacity: 0;
+        transform: translateY(-2px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+        .editable-hint-tag.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    .control-panel .form-control {
+        background-color: #090e1a !important;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #ffffff !important;
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+        .control-panel .form-control.is-suggested {
+            color: #7dd3fc !important;
+            border-style: dashed;
+            border-color: rgba(56, 189, 248, 0.65);
+        }
+
+        .control-panel .form-control::placeholder {
+            color: #7c8da6 !important;
+            font-weight: 400;
+            font-size: 0.95rem;
+            opacity: 1;
+        }
+
+        .control-panel .form-control:focus {
+            border-style: solid;
+            border-color: #f59e0b;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+        }
+
+    .spark-pulse {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), 0 0 6px rgba(245, 158, 11, 0.6) !important;
+    }
+
+    /* Hybrid Type-or-Select Appliance Combo Box */
+    .appliance-combo-wrap {
+        position: relative;
+        width: 100%;
+        z-index: 50;
+    }
+
+    #ApplianceInput {
+        padding-right: 2.5rem !important;
+    }
+
+    .combo-toggle-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        border: none;
+        background: transparent;
+        color: #f59e0b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 5px;
+        padding: 0;
+        transition: background 0.15s ease, transform 0.2s ease;
+    }
+
+        .combo-toggle-btn:hover {
+            background: rgba(245, 158, 11, 0.16);
+        }
+
+    .appliance-combo-wrap.open .combo-toggle-btn svg {
+        transform: rotate(180deg);
+    }
+
+    .combo-dropdown-list {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 5px);
+        max-height: min(380px, 56vh);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: #090e1a;
+        border: 1px solid rgba(245, 158, 11, 0.6);
+        border-radius: 9px;
+        padding: 4px 4px 10px 4px;
+        margin: 0;
+        list-style: none;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.92);
+        z-index: 9999;
+        display: none;
+    }
+
+    .appliance-combo-wrap.open .combo-dropdown-list {
+        display: block;
+    }
+
+    .combo-option {
+        padding: 8px 11px;
+        border-radius: 6px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        transition: background 0.12s ease, color 0.12s ease;
+    }
+
+        .combo-option:hover:not(.option-locked),
+        .combo-option.active-highlight:not(.option-locked) {
+            background: rgba(245, 158, 11, 0.2);
+            color: #ffffff;
+        }
+
+        .combo-option.option-locked {
+            background-color: #050811 !important;
+            color: #475569 !important;
+            font-style: italic;
+            cursor: not-allowed !important;
+            user-select: none;
+        }
+
+        .combo-option.combo-manual-action {
+            color: #38bdf8;
+            border-bottom: 1px dashed rgba(56, 189, 248, 0.28);
+            border-radius: 6px 6px 0 0;
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+
+            .combo-option.combo-manual-action:hover {
+                background: rgba(56, 189, 248, 0.16);
+                color: #7dd3fc;
+            }
+
+    .combo-option-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1 1 auto;
+    }
+
+    .combo-option-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .combo-custom-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(56, 189, 248, 0.14);
+        color: #38bdf8;
+        flex-shrink: 0;
+    }
+
+    .combo-option.option-locked .combo-custom-badge {
+        background: rgba(71, 85, 105, 0.2);
+        color: #475569;
+    }
+
+    .combo-delete-custom-btn {
+        width: 20px;
+        height: 20px;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.15s ease;
+    }
+
+        .combo-delete-custom-btn:hover:not(:disabled) {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .combo-delete-custom-btn:disabled,
+        .combo-delete-custom-btn.locked-delete {
+            background: rgba(30, 41, 59, 0.35) !important;
+            border-color: rgba(71, 85, 105, 0.25) !important;
+            color: #334155 !important;
+            cursor: not-allowed !important;
+            opacity: 0.55;
+        }
+
+    .combo-custom-hint {
+        padding: 9px 11px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #38bdf8;
+        border-top: 1px dashed rgba(56, 189, 248, 0.25);
+        margin-top: 2px;
+        cursor: pointer;
+    }
+
+        .combo-custom-hint:hover {
+            background: rgba(56, 189, 248, 0.12);
+            border-radius: 6px;
+        }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+    .number-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .number-input-wrap input {
+            padding-right: 2.4rem !important;
+        }
+
+    .spin-controls {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .spin-btn {
+        width: 24px;
+        height: 17px;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        background: rgba(15, 23, 42, 0.95);
+        color: #f59e0b;
+        border-radius: 4px;
+        font-size: 9px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.15s ease;
+    }
+
+        .spin-btn:hover {
+            background: #f59e0b;
+            color: #090d16;
+            border-color: #f59e0b;
+        }
+
+    .action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .autosave-indicator {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .autosave-indicator.saved {
+            color: #34d399;
+        }
+
+    .action-buttons {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-left: auto;
+    }
+
+    /* Export As Dropdown Menu */
+    .export-dropdown-wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+    #btnExportMenu {
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: #7dd3fc;
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 0.58rem 1.15rem;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+
+        #btnExportMenu:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.24);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        #btnExportMenu:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+    .export-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 245px;
+        background: #0b1221;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        border-radius: 10px;
+        padding: 6px;
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75);
+        z-index: 50;
+        display: none;
+    }
+
+        .export-menu.open {
+            display: block;
+        }
+
+    .export-item {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: #e2e8f0;
+        text-align: left;
+        padding: 9px 12px;
+        border-radius: 7px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+
+        .export-item:hover {
+            background: rgba(245, 158, 11, 0.15);
+            color: #ffffff;
+        }
+
+    .export-badge {
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(56, 189, 248, 0.16);
+        color: #38bdf8;
+        flex-shrink: 0;
+    }
+
+        .export-badge.xlsx {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .export-badge.pdf {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+
+    #btnClearAll {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #fca5a5;
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 0.58rem 1.15rem;
+        border-radius: 8px;
+        transition: all 0.15s ease;
+    }
+
+        #btnClearAll:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+
+        #btnClearAll:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+    #btnAdd {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border: none;
+        font-weight: 800;
+        font-size: 0.98rem;
+        letter-spacing: 0.4px;
+        padding: 0.6rem 1.65rem;
+        border-radius: 8px;
+        color: #090d16;
+        box-shadow: 0 4px 18px rgba(245, 158, 11, 0.4);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        #btnAdd:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(245, 158, 11, 0.65);
+            color: #000000;
+        }
+
+    /* 7. Top Telemetry Summary Cards */
+    .summary-table {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 10px 0;
+        margin-bottom: 1.15rem;
+    }
+
+        .summary-table td {
+            padding: 13px 16px;
+            background: rgba(13, 19, 33, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-top: 3px solid #38bdf8;
+            border-radius: 10px;
+            vertical-align: top;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #cbd5e1;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+            .summary-table td:first-child {
+                width: 26%;
+                border-top-color: #f59e0b;
+            }
+
+            .summary-table td:last-child {
+                border-top-color: #10b981;
+            }
+
+    .tariff-preset-select {
+        width: 100%;
+        margin-top: 5px;
+        margin-bottom: 6px;
+        background-color: #090e1a;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        border-radius: 6px;
+        color: #38bdf8;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 24px 4px 8px;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 7px center;
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+    }
+
+        .tariff-preset-select:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        .tariff-preset-select option {
+            background-color: #090e1a;
+            color: #f1f5f9;
+        }
+
+    #ParamTarifListrik {
+        background-color: #090e1a;
+        border: 1px solid rgba(245, 158, 11, 0.55);
+        border-radius: 6px;
+        color: #fbbf24;
+        font-weight: 700;
+        font-size: 0.98rem;
+        padding: 2px 8px;
+        width: 100px;
+    }
+
+    .summary-table input:disabled {
+        background-color: transparent;
+        border: none;
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: #ffffff;
+        width: 100%;
+        padding: 4px 0 0 0;
+    }
+
+    #EstMonthlyCost {
+        color: #34d399 !important;
+    }
+
+    /* 8. Visual Energy Contribution Breakdown Bar */
+    .breakdown-panel {
+        position: relative;
+        z-index: 2;
+        background: rgba(13, 19, 33, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 0.95rem 1.3rem;
+        margin-bottom: 1.15rem;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        display: none;
+    }
+
+        .breakdown-panel.has-data {
+            display: block;
+        }
+
+    .breakdown-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.55rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: #cbd5e1;
+    }
+
+    .breakdown-bar-track {
+        width: 100%;
+        height: 14px;
+        background: #090e1a;
+        border-radius: 999px;
+        overflow: hidden;
+        display: flex;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .breakdown-segment {
+        height: 100%;
+        transition: width 0.35s ease, filter 0.2s ease;
+        border-right: 1px solid rgba(7, 11, 18, 0.7);
+    }
+
+        .breakdown-segment:last-child {
+            border-right: none;
+        }
+
+        .breakdown-segment:hover {
+            filter: brightness(1.18);
+        }
+
+    .breakdown-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        margin-top: 0.65rem;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    /* 9. Dark Telemetry Data Table with Locked Column Widths */
+    .table-control-panel {
+        z-index: 1 !important;
+    }
+
+    #selectedTable {
+        --bs-table-bg: transparent !important;
+        --bs-table-color: #f1f5f9 !important;
+        --bs-table-border-color: rgba(148, 163, 184, 0.18) !important;
+        --bs-table-hover-bg: rgba(245, 158, 11, 0.09) !important;
+        --bs-table-hover-color: #ffffff !important;
+        color: #f1f5f9 !important;
+        margin-bottom: 0;
+        vertical-align: middle;
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        #selectedTable thead th:nth-child(1) {
+            width: 8%;
+        }
+
+        #selectedTable thead th:nth-child(2) {
+            width: 14%;
+        }
+
+        #selectedTable thead th:nth-child(3) {
+            width: 9%;
+        }
+
+        #selectedTable thead th:nth-child(4) {
+            width: 8%;
+        }
+
+        #selectedTable thead th:nth-child(5) {
+            width: 9%;
+        }
+
+        #selectedTable thead th:nth-child(6) {
+            width: 10%;
+        }
+
+        #selectedTable thead th:nth-child(7) {
+            width: 11%;
+        }
+
+        #selectedTable thead th:nth-child(8) {
+            width: 12%;
+        }
+
+        #selectedTable thead th:nth-child(9) {
+            width: 10%;
+        }
+
+        #selectedTable thead th:nth-child(10) {
+            width: 9%;
+        }
+
+        #selectedTable thead th {
+            background-color: #0d1526 !important;
+            color: #38bdf8 !important;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.45) !important;
+            padding: 12px 8px;
+            word-wrap: break-word;
+        }
+
+        #selectedTable tbody tr {
+            background-color: rgba(11, 17, 30, 0.85) !important;
+        }
+
+            #selectedTable tbody tr:nth-child(even) {
+                background-color: rgba(17, 25, 43, 0.85) !important;
+            }
+
+        #selectedTable tbody td {
+            color: #f8fafc !important;
+            padding: 11px 8px;
+            font-size: 0.96rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #selectedTable tfoot tr {
+            background-color: #0f1b2e !important;
+            border-top: 2px solid #f59e0b !important;
+        }
+
+        #selectedTable tfoot th {
+            background-color: #0f1b2e !important;
+            color: #fbbf24 !important;
+            font-size: 0.86rem;
+            letter-spacing: 0.4px;
+            padding: 12px 8px;
+        }
+
+        #selectedTable tfoot input:disabled {
+            background-color: transparent !important;
+            border: none;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fbbf24 !important;
+            width: 100%;
+            padding: 0;
+        }
+
+        #selectedTable th:nth-child(n+3):nth-child(-n+9),
+        #selectedTable td:nth-child(n+3):nth-child(-n+9),
+        #selectedTable tfoot input {
+            text-align: right;
+        }
+
+        #selectedTable th:nth-child(10),
+        #selectedTable td:nth-child(10) {
+            text-align: center;
+        }
+
+    #printGolonganLabel {
+        display: none;
+    }
+
+    /* 10. Sleek Modern Print / PDF Report Layout (Zero Browser Messy Headers/Footers) */
+    @@page {
+        size: A4 landscape;
+        margin: 0mm;
+    }
+
+    @@media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+        }
+
+        html, body {
+            background: #f8fafc !important;
+            background-image: none !important;
+            color: #0f172a !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+            body > .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 12mm 14mm !important;
+                margin: 0 !important;
+            }
+
+        #energyParticles,
+        #energySplash,
+        #tmeModalBackdrop,
+        header,
+        footer,
+        form > .control-panel:first-of-type,
+        #PlnGolonganSelect,
+        #selectedTable th:nth-child(10),
+        #selectedTable td:nth-child(10),
+        #selectedTable tfoot th:last-child {
+            display: none !important;
+        }
+        /* Sleek TrackMyEnergy Top Masthead in PDF */
+        .print-report-masthead {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .print-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .print-brand-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+        }
+
+            .print-brand-title span {
+                color: #d97706;
+            }
+
+        .print-brand-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .print-meta-right {
+            text-align: right;
+            font-size: 0.72rem;
+            line-height: 1.4;
+            color: #334155;
+            font-weight: 600;
+        }
+
+            .print-meta-right strong {
+                color: #0284c7;
+                font-weight: 800;
+            }
+
+        .energy-header {
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #0f172a !important;
+            border-left: 6px solid #f59e0b !important;
+            border-radius: 10px !important;
+            padding: 10px 16px !important;
+            margin-bottom: 10px !important;
+            box-shadow: none !important;
+        }
+
+            .energy-header h2 {
+                font-size: 1.25rem !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                letter-spacing: 0.2px !important;
+            }
+
+                .energy-header h2 span {
+                    color: #38bdf8 !important;
+                }
+
+        .grid-status-pill {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid #38bdf8 !important;
+            font-size: 0.72rem !important;
+            padding: 4px 12px !important;
+        }
+
+        .summary-table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            border-spacing: 8px 0 !important;
+            margin: 0 -8px 10px -8px !important;
+        }
+
+            .summary-table td {
+                background: #ffffff !important;
+                color: #475569 !important;
+                border: 1px solid #cbd5e1 !important;
+                border-top: 3.5px solid #0284c7 !important;
+                border-radius: 8px !important;
+                padding: 9px 11px !important;
+                font-size: 0.66rem !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.4px !important;
+                box-shadow: none !important;
+                vertical-align: top !important;
+            }
+
+                .summary-table td:first-child {
+                    width: 28% !important;
+                    border-top-color: #d97706 !important;
+                }
+
+                .summary-table td:last-child {
+                    border-top-color: #059669 !important;
+                }
+
+        #sumTarifTitle {
+            color: #0f172a !important;
+            font-size: 0.68rem !important;
+            font-weight: 800 !important;
+            display: inline-block;
+            margin-bottom: 2px;
+        }
+
+        #printGolonganLabel {
+            display: block !important;
+            font-size: 0.74rem !important;
+            font-weight: 700 !important;
+            color: #0284c7 !important;
+            margin: 2px 0 3px 0 !important;
+            line-height: 1.25 !important;
+        }
+
+        .summary-table td:first-child span.text-white,
+        .summary-table td:first-child span.text-light {
+            color: #334155 !important;
+            font-size: 0.78rem !important;
+            font-weight: 700 !important;
+        }
+
+        #ParamTarifListrik {
+            background: transparent !important;
+            border: none !important;
+            color: #b45309 !important;
+            font-size: 0.92rem !important;
+            font-weight: 800 !important;
+            padding: 0 !important;
+            width: 68px !important;
+            display: inline-block !important;
+        }
+
+        .summary-table input:disabled {
+            color: #0f172a !important;
+            font-size: 1.15rem !important;
+            font-weight: 800 !important;
+            padding-top: 4px !important;
+            width: 100% !important;
+            overflow: visible !important;
+        }
+
+        #EstMonthlyCost {
+            color: #059669 !important;
+        }
+
+        .breakdown-panel {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            margin-bottom: 10px !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+        .breakdown-header {
+            color: #334155 !important;
+            font-size: 0.7rem !important;
+            font-weight: 800 !important;
+        }
+
+        #breakdownTopDriver {
+            color: #b45309 !important;
+            font-weight: 800 !important;
+        }
+
+        .breakdown-bar-track {
+            background: #e2e8f0 !important;
+            border: 1px solid #94a3b8 !important;
+            height: 11px !important;
+        }
+
+        .legend-item {
+            color: #0f172a !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+        }
+
+        .control-panel.table-control-panel {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            margin-bottom: 10px !important;
+        }
+
+        #selectedTable {
+            table-layout: auto !important;
+            width: 100% !important;
+        }
+
+            #selectedTable thead th {
+                background-color: #0f172a !important;
+                color: #38bdf8 !important;
+                font-size: 0.68rem !important;
+                font-weight: 800 !important;
+                padding: 8px 7px !important;
+                border-bottom: 2.5px solid #f59e0b !important;
+                letter-spacing: 0.4px !important;
+            }
+
+            #selectedTable tbody tr {
+                background-color: #ffffff !important;
+            }
+
+                #selectedTable tbody tr:nth-child(even) {
+                    background-color: #f1f5f9 !important;
+                }
+
+            #selectedTable tbody td {
+                color: #0f172a !important;
+                font-size: 0.78rem !important;
+                font-weight: 600 !important;
+                padding: 7px !important;
+                border-color: #cbd5e1 !important;
+                overflow: visible !important;
+            }
+
+                #selectedTable tbody td:nth-child(2) {
+                    font-weight: 700 !important;
+                }
+
+                #selectedTable tbody td:nth-child(8) {
+                    color: #059669 !important;
+                    font-weight: 800 !important;
+                }
+
+            #selectedTable tfoot tr,
+            #selectedTable tfoot th {
+                background-color: #fef3c7 !important;
+                color: #92400e !important;
+                font-size: 0.74rem !important;
+                font-weight: 800 !important;
+                padding: 8px 7px !important;
+                border-top: 2px solid #d97706 !important;
+            }
+
+            #selectedTable tfoot input:disabled {
+                color: #92400e !important;
+                font-size: 0.8rem !important;
+                font-weight: 800 !important;
+            }
+        /* Sleek TrackMyEnergy Print Footer */
+        .print-report-footer {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 6px;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+            .print-report-footer strong {
+                color: #0f172a;
+                font-weight: 800;
+            }
+    }
+</style>
+
+<!-- Background Particle, Mouse Aura & Typing Sparks Canvas -->
+<canvas id="energyParticles"></canvas>
+
+<!-- Custom In-Site Confirmation & Alert Modal (Replaces Default Browser localhost Popup) -->
+<div id="tmeModalBackdrop" class="tme-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tmeModalTitle">
+    <div id="tmeModalCard" class="tme-modal-card">
+        <div class="tme-modal-header">
+            <div class="tme-modal-icon" id="tmeModalIcon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+            <div>
+                <div class="tme-modal-brand-tag">TrackMyEnergy</div>
+                <h4 class="tme-modal-title" id="tmeModalTitle">Confirm Action</h4>
+            </div>
+        </div>
+        <div class="tme-modal-body" id="tmeModalMessage">Are you sure?</div>
+        <div class="tme-modal-actions">
+            <button type="button" id="tmeModalCancelBtn" class="tme-btn-cancel">Cancel</button>
+            <button type="button" id="tmeModalConfirmBtn" class="tme-btn-confirm-danger">Clear All</button>
+        </div>
+    </div>
+</div>
+
+<!-- Sleek Welcome Splash Screen (Click Anywhere or Press Any Key to Enter) -->
+<div id="energySplash">
+    <div class="splash-content">
+        <div class="splash-core" id="splashCore">
+            <div class="splash-ring"></div>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+        </div>
+        <div class="splash-subtitle" id="splashSubtitle">WELCOME TO</div>
+        <div class="splash-title">TRACK <span>MY ENERGY</span></div>
+        <div class="splash-skip-prompt" id="splashSkipText">PRESS ANYWHERE TO ENTER</div>
+    </div>
+</div>
+
+<div class="energy-wrapper">
+    <!-- Print-Only Sleek Masthead -->
+    <div class="print-report-masthead">
+        <div class="print-brand-left">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 10.5L12 3L21 10.5" stroke="#d97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5.5 9.5V19C5.5 19.8284 6.17157 20.5 7 20.5H12.5" stroke="#d97706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M18.5 9.5V12.5" stroke="#d97706" stroke-width="2.1" stroke-linecap="round" />
+                <path d="M20.5 14C16.2 14 13.5 16.4 13.5 20.5C17.6 20.5 20.5 17.8 20.5 14Z" fill="rgba(245, 158, 11, 0.25)" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+            <div>
+                <div class="print-brand-title">Track<span>My</span>Energy</div>
+                <div class="print-brand-sub" id="printReportSub">PLN Electricity Consumption & Cost Audit</div>
+            </div>
+        </div>
+        <div class="print-meta-right">
+            <div><span id="printDatePrefix">Generated:</span> <strong id="printFormattedDate">—</strong></div>
+            <div><span id="printClassPrefix">Tariff Class:</span> <strong id="printHeaderGolongan">R-1/TR 1,300 - 2,200 VA</strong></div>
+        </div>
+    </div>
+
+    <!-- Clean Telemetry Title Header -->
+    <div class="energy-header">
+        <div class="title-group">
+            <div class="voltage-icon-box">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </div>
+            <div>
+                <h2 id="mainPageTitle">Electrical Appliance <span>Energy Calculator</span></h2>
+            </div>
+        </div>
+        <div class="grid-status-pill">
+            <span class="pulse-dot"></span>
+            <span id="gridBadgeText">PLN GRID ESTIMATOR</span>
+        </div>
+    </div>
+
+    @if (ViewBag.SuccessMessage != null)
+    {
+        <div class="alert alert-success">@ViewBag.SuccessMessage</div>
+    }
+
+    <form asp-action="ElectricalAppliance" asp-controller="Home" method="post">
+        <!-- Input Form Panel -->
+        <div class="control-panel input-control-panel">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="ApplianceInput" class="form-label" id="lblApplianceName">Appliance Name</label>
+                    <!-- Server-populated select kept hidden as data source -->
+                    @Html.DropDownListFor(
+                       m => m.SelectedApplianceName,
+                       Model.ApplianceNameList,
+                       "-- Select Appliance --",
+                       new { @class = "d-none", id = "SelectedApplianceName" }
+                   )
+                    <!-- Hybrid Type-or-Select Combo Box -->
+                    <div class="appliance-combo-wrap" id="applianceComboWrap">
+                        <input type="text" id="ApplianceInput" class="form-control spark-input" autocomplete="off" placeholder="Select or type appliance..." />
+                        <button type="button" class="combo-toggle-btn" id="btnComboToggle" aria-label="Toggle Appliance List">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <ul class="combo-dropdown-list" id="applianceComboList" role="listbox"></ul>
+                    </div>
+                    <span asp-validation-for="SelectedApplianceName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="NumberOfAppliance" class="form-label" id="lblNumberOfAppliance">Number of Appliance</label>
+                    <div class="number-input-wrap">
+                        <input asp-for="NumberOfAppliance" id="NumberOfAppliance" type="number" min="0" step="1" value="" class="form-control spark-input no-negative" placeholder="e.g. 2 units" />
+                        <div class="spin-controls">
+                            <button type="button" class="spin-btn" data-target="NumberOfAppliance" data-step="1" aria-label="Increase">▲</button>
+                            <button type="button" class="spin-btn" data-target="NumberOfAppliance" data-step="-1" aria-label="Decrease">▼</button>
+                        </div>
+                    </div>
+                    <span asp-validation-for="NumberOfAppliance" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Power" class="form-label" id="lblPowerWrap">
+                        <span id="lblPower">Power (Watt)</span>
+                        <span id="powerEditableBadge" class="editable-hint-tag"></span>
+                    </label>
+                    <div class="number-input-wrap">
+                        <input asp-for="Power" id="Power" type="number" min="0" step="any" value="" class="form-control spark-input no-negative" placeholder="e.g. 350 watt" />
+                        <div class="spin-controls">
+                            <button type="button" class="spin-btn" data-target="Power" data-step="10" aria-label="Increase">▲</button>
+                            <button type="button" class="spin-btn" data-target="Power" data-step="-10" aria-label="Decrease">▼</button>
+                        </div>
+                    </div>
+                    <span asp-validation-for="Power" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="UsagePerDay" class="form-label" id="lblUsagePerDay">Usage Per Day (Hours)</label>
+                    <div class="number-input-wrap">
+                        <input asp-for="UsagePerDay" id="UsagePerDay" type="number" min="0" max="24" step="any" value="" class="form-control spark-input no-negative" placeholder="e.g. 8 hours" />
+                        <div class="spin-controls">
+                            <button type="button" class="spin-btn" data-target="UsagePerDay" data-step="1" aria-label="Increase">▲</button>
+                            <button type="button" class="spin-btn" data-target="UsagePerDay" data-step="-1" aria-label="Decrease">▼</button>
+                        </div>
+                    </div>
+                    <span asp-validation-for="UsagePerDay" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <div class="autosave-indicator" id="autoSaveStatus">
+                    <span>●</span> <span id="autoSaveText">Auto-save active</span>
+                </div>
+                <div class="action-buttons">
+                    <div class="export-dropdown-wrap">
+                        <button type="button" id="btnExportMenu" disabled>
+                            <span id="btnExportText">Export As</span> <span>▾</span>
+                        </button>
+                        <div class="export-menu" id="exportMenu">
+                            <button type="button" class="export-item" data-export="xlsx">
+                                <span id="expExcelLabel">Styled Excel / Google Sheets</span>
+                                <span class="export-badge xlsx">.XLSX</span>
+                            </button>
+                            <button type="button" class="export-item" data-export="csv">
+                                <span id="expCsvLabel">Plain CSV Table</span>
+                                <span class="export-badge">.CSV</span>
+                            </button>
+                            <button type="button" class="export-item" data-export="pdf">
+                                <span id="expPdfLabel">Print / Save as PDF</span>
+                                <span class="export-badge pdf">PDF</span>
+                            </button>
+                            <button type="button" class="export-item" data-export="json">
+                                <span id="expJsonLabel">JSON Data Backup</span>
+                                <span class="export-badge">.JSON</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="btnClearAll" disabled>Clear All</button>
+                    <button type="button" id="btnAdd" class="btn btn-primary">+ Add To Table</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Summary Cards (With Live PLN Golongan Selector) -->
+        <table class="summary-table">
+            <tr>
+                <td>
+                    <strong class="text-light" id="sumTarifTitle">PLN ELECTRICITY TARIFF</strong><br />
+                    <select id="PlnGolonganSelect" class="tariff-preset-select" aria-label="PLN Tariff Class">
+                        <option value="415.00" data-en="R-1/TR 450 VA (Subsidized)" data-id="R-1/TR 450 VA (Subsidi)">R-1/TR 450 VA (Subsidized)</option>
+                        <option value="605.00" data-en="R-1/TR 900 VA (Subsidized)" data-id="R-1/TR 900 VA (Subsidi)">R-1/TR 900 VA (Subsidized)</option>
+                        <option value="1352.00" data-en="R-1/TR 900 VA (Non-Subsidized)" data-id="R-1/TR 900 VA (RTM Non-Subsidi)">R-1/TR 900 VA (Non-Subsidized)</option>
+                        <option value="1444.70" selected data-en="R-1/TR 1,300 - 2,200 VA" data-id="R-1/TR 1.300 - 2.200 VA">R-1/TR 1,300 - 2,200 VA</option>
+                        <option value="1699.53" data-en="R-2/R-3 3,500 - 6,600+ VA" data-id="R-2/R-3 3.500 - 6.600+ VA">R-2/R-3 3,500 - 6,600+ VA</option>
+                        <option value="966.00" data-en="B-1/TR 1,300 VA (Small Business)" data-id="B-1/TR 1.300 VA (Bisnis Kecil)">B-1/TR 1,300 VA (Small Business)</option>
+                        <option value="1100.00" data-en="B-1/TR 2,200 - 5,500 VA (Business)" data-id="B-1/TR 2.200 - 5.500 VA (Bisnis)">B-1/TR 2,200 - 5,500 VA (Business)</option>
+                        <option value="custom" data-en="Custom Tariff (Manual Input)" data-id="Tarif Kustom (Input Manual)">Custom Tariff (Manual Input)</option>
+                    </select>
+                    <div id="printGolonganLabel">R-1/TR 1,300 - 2,200 VA</div>
+                    <span class="text-white fw-bold">Rp.</span> <input id="ParamTarifListrik" class="spark-input no-negative" type="number" min="0" step="any" value="1444.70" /> <span class="text-light">/kWh</span>
+                </td>
+                <td>
+                    <span id="sumPowerLabel">TOTAL POWER (W)</span><br />
+                    <input id="TotalPower" type="text" value="0" disabled />
+                </td>
+                <td>
+                    <span id="sumConsLabel">TOTAL DAILY CONSUMPTION (kWh)</span><br />
+                    <input id="TotalConsumption" type="text" value="0" disabled />
+                </td>
+                <td>
+                    <span id="sumDailyLabel">TOTAL DAILY COST (Rp)</span><br />
+                    <input id="TotalDailyCost" type="text" value="0" disabled />
+                </td>
+                <td align="right">
+                    <span id="sumMonthlyLabel">ESTIMATED MONTHLY COST (Rp)</span><br />
+                    <input id="EstMonthlyCost" type="text" value="0" disabled style="text-align: right;" />
+                </td>
+            </tr>
+        </table>
+
+        <!-- Visual Energy Breakdown Bar -->
+        <div class="breakdown-panel" id="breakdownPanel">
+            <div class="breakdown-header">
+                <span id="breakdownTitle">ENERGY COST SHARE BY APPLIANCE</span>
+                <span id="breakdownTopDriver" style="color: #fbbf24;"></span>
+            </div>
+            <div class="breakdown-bar-track" id="breakdownBarTrack"></div>
+            <div class="breakdown-legend" id="breakdownLegend"></div>
+        </div>
+
+        <!-- Dark Data Table -->
+        <div class="control-panel table-control-panel p-0 overflow-hidden mb-3">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="selectedTable">
+                    <thead>
+                        <tr>
+                            <th id="thId">Appliance ID</th>
+                            <th id="thName">Appliance Name</th>
+                            <th id="thQty">Number of Appliance</th>
+                            <th id="thPower">Power</th>
+                            <th id="thUsage">Usage Per Day</th>
+                            <th id="thCons">Consumption Per Day</th>
+                            <th id="thDaily">Total Daily Cost</th>
+                            <th id="thMonthly">Estimated Monthly Cost</th>
+                            <th id="thContrib">Contribution</th>
+                            <th id="thAction">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- New rows will appear here -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" id="tfTotalLabel">TOTAL ELECTRICITY REQUIREMENT</th>
+                            <th><input id="FTotalNumOfAppliance" type="text" value="" disabled /></th>
+                            <th><input id="FTotalPower" type="text" value="" disabled /></th>
+                            <th><input id="FTotalUsagePerDay" type="text" value="" disabled /></th>
+                            <th><input id="FTotalConsumptionPerDay" type="text" value="" disabled /></th>
+                            <th><input id="FTotalDailyCost" type="text" value="" disabled /></th>
+                            <th><input id="FEstimatedMonthlyCost" type="text" value="" disabled /></th>
+                            <th><input id="FContribution" type="text" value="" disabled /></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <!-- Print-Only Sleek Branded Footer -->
+    <div class="print-report-footer">
+        <div><strong>TrackMyEnergy</strong> • <span id="printFooterNote">30-Day Monthly Projection Estimate</span></div>
+        <div>Crafted by <strong>Baja</strong> • <span id="printFooterPage">Page 1 of 1</span></div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Enables instant client-side validation -->
+    <partial name="_ValidationScriptsPartial" />
+
+    <!-- xlsx-js-style: SheetJS with full cell styling (colors, borders, bold headers, number formats) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+    <script>
+        var STORAGE_KEY = "kalkulatorEnergiState_v1";
+        var CUSTOM_CATALOG_KEY = "trackMyEnergyCustomAppliances_v1";
+        var TRANSLATION_CACHE_KEY = "trackMyEnergyTranslationCache_v1";
+        var SEGMENT_COLORS = [
+            "#f59e0b", "#38bdf8", "#10b981", "#a855f7",
+            "#f43f5e", "#eab308", "#06b6d4", "#ec4899",
+            "#84cc16", "#6366f1"
+        ];
+
+        // --- 0. Ensure Empty Inputs Show Suggestions & Update Browser Title / Navbar / Footer to TrackMyEnergy ---
+        (function() {
+            document.title = "TrackMyEnergy — Electrical Appliance Energy Calculator";
+
+            ["NumberOfAppliance", "Power", "UsagePerDay"].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el && (el.value === "0" || el.value === "")) {
+                    el.value = "";
+                }
+            });
+
+            var ecoHouseLogoSvg =
+                '<span class="brand-eco-icon" aria-hidden="true">' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M3 10.5L12 3L21 10.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M5.5 9.5V19C5.5 19.8284 6.17157 20.5 7 20.5H12.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M18.5 9.5V12.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M20.5 14C16.2 14 13.5 16.4 13.5 20.5C17.6 20.5 20.5 17.8 20.5 14Z" fill="rgba(245, 158, 11, 0.25)" stroke="#fbbf24" stroke-width="1.9" stroke-linejoin="round"/>' +
+                '<path d="M13.5 20.5L17.5 16.5" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/>' +
+                '</svg>' +
+                '</span>';
+
+            var navBrand = document.querySelector("header .navbar .navbar-brand");
+            if (navBrand) {
+                navBrand.innerHTML = ecoHouseLogoSvg + '<span>Track<span class="brand-name-accent">My</span>Energy</span>';
+            }
+
+            var footerContainer = document.querySelector("footer.footer .container");
+            if (footerContainer) {
+                footerContainer.innerHTML =
+                    '<span class="footer-brand-wrap">' +
+                    '© 2026 ' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                    '<path d="M3 10.5L12 3L21 10.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                    '<path d="M5.5 9.5V19C5.5 19.8284 6.17157 20.5 7 20.5H12.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                    '<path d="M18.5 9.5V12.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>' +
+                    '<path d="M20.5 14C16.2 14 13.5 16.4 13.5 20.5C17.6 20.5 20.5 17.8 20.5 14Z" fill="rgba(245, 158, 11, 0.25)" stroke="#fbbf24" stroke-width="1.9" stroke-linejoin="round"/>' +
+                    '</svg>' +
+                    '<strong style="color:#f59e0b;font-weight:700;">TrackMyEnergy</strong>' +
+                    '<span>• Crafted by <strong style="color:#e2e8f0;font-weight:600;">Baja</strong></span>' +
+                    '</span>';
+            }
+
+            var navContainer = document.querySelector("header .navbar .container-fluid, header .navbar .container");
+            if (navContainer && !document.getElementById("langSwitcher")) {
+                var switcher = document.createElement("div");
+                switcher.id = "langSwitcher";
+                switcher.className = "lang-switcher";
+                switcher.innerHTML =
+                    '<button type="button" class="lang-btn active" data-lang="en">EN</button>' +
+                    '<button type="button" class="lang-btn" data-lang="id">ID</button>';
+                navContainer.appendChild(switcher);
+            }
+        })();
+
+        // --- 1. Complete Bilingual Dictionary, Smart EN <-> ID Translator & Catalog (EN / ID) ---
+        var currentLang = localStorage.getItem("kalkulatorEnergiLang") || "en";
+        var translations = {
+            en: {
+                docTitle: "TrackMyEnergy — Electrical Appliance Energy Calculator",
+                splashSub: "WELCOME TO",
+                splashSkip: "PRESS ANYWHERE TO ENTER",
+                pageTitle: 'Electrical Appliance <span>Energy Calculator</span>',
+                gridBadge: "PLN GRID ESTIMATOR",
+                printReportSub: "PLN Electricity Consumption & Cost Audit",
+                printDatePrefix: "Generated:",
+                printClassPrefix: "Tariff Class:",
+                printFooterNote: "30-Day Monthly Projection Estimate",
+                printFooterPage: "Page 1 of 1",
+                lblApplianceName: "Appliance Name",
+                selectPlaceholder: "Select or type appliance...",
+                typeCustomAction: "+ Type custom appliance...",
+                lockedSuffix: " (Added)",
+                customBadge: "Custom",
+                deleteCustomTitle: "Delete saved custom appliance",
+                deleteCustomLockedTitle: "Remove from table first to delete",
+                customTypeHint: 'Use "{name}" (auto-translates & saves to list)',
+                lblNumberOfAppliance: "Number of Appliance",
+                phQty: "e.g. 2 units",
+                lblPower: "Power (Watt)",
+                phPower: "e.g. 350 watt",
+                editableHint: "Avg ~{w}W (editable)",
+                lblUsagePerDay: "Usage Per Day (Hours)",
+                phUsage: "e.g. 8 hours",
+                btnAdd: "+ Add To Table",
+                btnClearAll: "Clear All",
+                btnExportText: "Export As",
+                expExcelLabel: "Styled Excel / Google Sheets",
+                expCsvLabel: "Plain CSV Table",
+                expPdfLabel: "Print / Save as PDF",
+                expJsonLabel: "JSON Data Backup",
+                breakdownTitle: "ENERGY COST SHARE BY APPLIANCE",
+                topDriverPrefix: "Highest: ",
+                autoSaveReady: "Auto-save active",
+                autoSaveSaved: "Saved to browser",
+                confirmClearTitle: "Clear All Appliances?",
+                confirmClear: "Are you sure you want to remove every appliance from the calculation table? This will reset your current energy summary.",
+                modalCancel: "Cancel",
+                modalConfirmClear: "Yes, Clear All",
+                modalNoticeTitle: "Input Notice",
+                modalOk: "Got It",
+                sumTarifTitle: "PLN ELECTRICITY TARIFF",
+                sumPowerLabel: "TOTAL POWER (W)",
+                sumConsLabel: "TOTAL DAILY CONSUMPTION (kWh)",
+                sumDailyLabel: "TOTAL DAILY COST (Rp)",
+                sumMonthlyLabel: "ESTIMATED MONTHLY COST (Rp)",
+                thId: "Appliance ID",
+                thName: "Appliance Name",
+                thQty: "Number of Appliance",
+                thPower: "Power (W)",
+                thUsage: "Usage Per Day",
+                thCons: "Consumption Per Day",
+                thDaily: "Total Daily Cost",
+                thMonthly: "Estimated Monthly Cost",
+                thContrib: "Contribution",
+                thAction: "Action",
+                tfTotalLabel: "TOTAL ELECTRICITY REQUIREMENT",
+                btnRemove: "Remove",
+                alertSelect: "Please select or type an appliance name first.",
+                alertAlreadyAdded: "This appliance type is already in the table. Remove it first to re-add.",
+                alertPositive: "Please enter values greater than 0 for Number of Appliance, Power, and Usage Per Day."
+            },
+            id: {
+                docTitle: "TrackMyEnergy — Kalkulator Energi Peralatan Listrik",
+                splashSub: "SELAMAT DATANG DI",
+                splashSkip: "TEKAN DI MANA SAJA UNTUK MASUK",
+                pageTitle: 'Kalkulator Energi <span>Peralatan Listrik</span>',
+                gridBadge: "ESTIMATOR LISTRIK PLN",
+                printReportSub: "Laporan Audit Konsumsi & Biaya Listrik PLN",
+                printDatePrefix: "Dibuat pada:",
+                printClassPrefix: "Golongan Tarif:",
+                printFooterNote: "Estimasi Proyeksi Bulanan 30 Hari",
+                printFooterPage: "Halaman 1 dari 1",
+                lblApplianceName: "Nama Peralatan",
+                selectPlaceholder: "Pilih atau ketik peralatan...",
+                typeCustomAction: "+ Ketik nama peralatan kustom...",
+                lockedSuffix: " (Sudah Ditambahkan)",
+                customBadge: "Kustom",
+                deleteCustomTitle: "Hapus peralatan kustom tersimpan",
+                deleteCustomLockedTitle: "Hapus dari tabel terlebih dahulu untuk menghapus",
+                customTypeHint: 'Gunakan "{name}" (otomatis diterjemahkan & tersimpan)',
+                lblNumberOfAppliance: "Jumlah Peralatan",
+                phQty: "cth. 2 unit",
+                lblPower: "Daya (Watt)",
+                phPower: "cth. 350 watt",
+                editableHint: "Rata-rata ~{w}W (bisa diubah)",
+                lblUsagePerDay: "Pemakaian Per Hari (Jam)",
+                phUsage: "cth. 8 jam",
+                btnAdd: "+ Tambah Ke Tabel",
+                btnClearAll: "Hapus Semua",
+                btnExportText: "Ekspor Sebagai",
+                expExcelLabel: "Excel Terdesain / Google Sheets",
+                expCsvLabel: "Tabel CSV Polos",
+                expPdfLabel: "Cetak / Simpan PDF",
+                expJsonLabel: "Cadangan Data JSON",
+                breakdownTitle: "PORSI BIAYA ENERGI PER PERALATAN",
+                topDriverPrefix: "Tertinggi: ",
+                autoSaveReady: "Simpan otomatis aktif",
+                autoSaveSaved: "Tersimpan di browser",
+                confirmClearTitle: "Hapus Semua Peralatan?",
+                confirmClear: "Apakah Anda yakin ingin menghapus semua peralatan dari tabel? Ringkasan konsumsi dan biaya listrik saat ini akan direset.",
+                modalCancel: "Batal",
+                modalConfirmClear: "Ya, Hapus Semua",
+                modalNoticeTitle: "Pemberitahuan Input",
+                modalOk: "Mengerti",
+                sumTarifTitle: "TARIF DASAR LISTRIK (PLN)",
+                sumPowerLabel: "TOTAL DAYA (W)",
+                sumConsLabel: "TOTAL KONSUMSI HARIAN (kWh)",
+                sumDailyLabel: "TOTAL BIAYA HARIAN (Rp)",
+                sumMonthlyLabel: "ESTIMASI BIAYA BULANAN (Rp)",
+                thId: "ID Alat",
+                thName: "Nama Peralatan",
+                thQty: "Jumlah Alat",
+                thPower: "Daya (W)",
+                thUsage: "Pemakaian / Hari",
+                thCons: "Konsumsi / Hari",
+                thDaily: "Total Biaya Harian",
+                thMonthly: "Estimasi Biaya Bulanan",
+                thContrib: "Kontribusi",
+                thAction: "Aksi",
+                tfTotalLabel: "TOTAL KEBUTUHAN LISTRIK",
+                btnRemove: "Hapus",
+                alertSelect: "Silakan pilih atau ketik nama peralatan terlebih dahulu.",
+                alertAlreadyAdded: "Jenis peralatan ini sudah ada di tabel. Hapus terlebih dahulu jika ingin memilih ulang.",
+                alertPositive: "Masukkan nilai lebih dari 0 untuk Jumlah Peralatan, Daya, dan Pemakaian Per Hari."
+            }
+        };
+
+        function getFormattedReportDateTime() {
+            var now = new Date();
+            var locale = currentLang === "id" ? "id-ID" : "en-US";
+            var datePart = now.toLocaleDateString(locale, {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+            var timePart = now.toLocaleTimeString(locale, {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+            return datePart + " • " + timePart + " WIB";
+        }
+
+        function getFileStampDate() {
+            var now = new Date();
+            var yyyy = now.getFullYear();
+            var mm = String(now.getMonth() + 1).padStart(2, "0");
+            var dd = String(now.getDate()).padStart(2, "0");
+            return yyyy + "-" + mm + "-" + dd;
+        }
+
+        // --- Custom In-Site Modal Controller (Replaces Native Browser localhost confirm/alert) ---
+        var activeModalConfirmCallback = null;
+
+        function closeInSiteModal() {
+            var backdrop = document.getElementById("tmeModalBackdrop");
+            if (backdrop) backdrop.classList.remove("open");
+            activeModalConfirmCallback = null;
+        }
+
+        function showInSiteConfirm(title, message, confirmLabel, onConfirm) {
+            var backdrop = document.getElementById("tmeModalBackdrop");
+            var card = document.getElementById("tmeModalCard");
+            var titleEl = document.getElementById("tmeModalTitle");
+            var msgEl = document.getElementById("tmeModalMessage");
+            var cancelBtn = document.getElementById("tmeModalCancelBtn");
+            var confirmBtn = document.getElementById("tmeModalConfirmBtn");
+
+            if (!backdrop || !card) return;
+
+            card.classList.remove("alert-mode");
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+            cancelBtn.style.display = "inline-block";
+            cancelBtn.innerText = translations[currentLang].modalCancel;
+            confirmBtn.className = "tme-btn-confirm-danger";
+            confirmBtn.innerText = confirmLabel;
+
+            activeModalConfirmCallback = onConfirm || null;
+            backdrop.classList.add("open");
+            setTimeout(function() { confirmBtn.focus(); }, 30);
+        }
+
+        function showInSiteAlert(message) {
+            var backdrop = document.getElementById("tmeModalBackdrop");
+            var card = document.getElementById("tmeModalCard");
+            var titleEl = document.getElementById("tmeModalTitle");
+            var msgEl = document.getElementById("tmeModalMessage");
+            var cancelBtn = document.getElementById("tmeModalCancelBtn");
+            var confirmBtn = document.getElementById("tmeModalConfirmBtn");
+
+            if (!backdrop || !card) return;
+
+            card.classList.add("alert-mode");
+            titleEl.innerText = translations[currentLang].modalNoticeTitle;
+            msgEl.innerText = message;
+            cancelBtn.style.display = "none";
+            confirmBtn.className = "tme-btn-confirm-amber";
+            confirmBtn.innerText = translations[currentLang].modalOk;
+
+            activeModalConfirmCallback = null;
+            backdrop.classList.add("open");
+            setTimeout(function() { confirmBtn.focus(); }, 30);
+        }
+
+        (function initInSiteModalEvents() {
+            var backdrop = document.getElementById("tmeModalBackdrop");
+            var cancelBtn = document.getElementById("tmeModalCancelBtn");
+            var confirmBtn = document.getElementById("tmeModalConfirmBtn");
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener("click", closeInSiteModal);
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener("click", function() {
+                    var cb = activeModalConfirmCallback;
+                    closeInSiteModal();
+                    if (typeof cb === "function") {
+                        cb();
+                    }
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener("mousedown", function(e) {
+                    if (e.target === backdrop) {
+                        closeInSiteModal();
+                    }
+                });
+            }
+
+            document.addEventListener("keydown", function(e) {
+                if (backdrop && backdrop.classList.contains("open") && e.key === "Escape") {
+                    e.preventDefault();
+                    closeInSiteModal();
+                }
+            });
+        })();
+
+        var applianceDict = {
+            "Kulkas": { en: "Refrigerator", id: "Kulkas" },
+            "Refrigerator": { en: "Refrigerator", id: "Kulkas" },
+            "Mesin Cuci": { en: "Washing Machine", id: "Mesin Cuci" },
+            "Washing Machine": { en: "Washing Machine", id: "Mesin Cuci" },
+            "Lampu": { en: "Lamp / Light Bulb", id: "Lampu" },
+            "Lamp": { en: "Lamp / Light Bulb", id: "Lampu" },
+            "Kipas Angin": { en: "Electric Fan", id: "Kipas Angin" },
+            "Electric Fan": { en: "Electric Fan", id: "Kipas Angin" },
+            "Setrika": { en: "Electric Iron", id: "Setrika" },
+            "Electric Iron": { en: "Electric Iron", id: "Setrika" },
+            "Kompor Listrik": { en: "Electric Stove", id: "Kompor Listrik" },
+            "Electric Stove": { en: "Electric Stove", id: "Kompor Listrik" },
+            "Penanak Nasi": { en: "Rice Cooker", id: "Penanak Nasi" },
+            "Rice Cooker": { en: "Rice Cooker", id: "Penanak Nasi" },
+            "Televisi": { en: "Television", id: "Televisi" },
+            "Television": { en: "Television", id: "Televisi" },
+            "AC": { en: "Air Conditioner (AC)", id: "AC (Pendingin Ruangan)" },
+            "Air Conditioner": { en: "Air Conditioner (AC)", id: "AC (Pendingin Ruangan)" },
+            "Dispenser": { en: "Water Dispenser", id: "Dispenser Air" },
+            "Water Dispenser": { en: "Water Dispenser", id: "Dispenser Air" },
+            "Microwave": { en: "Microwave", id: "Microwave" },
+            "Komputer": { en: "Desktop Computer", id: "Komputer" },
+            "Laptop": { en: "Laptop", id: "Laptop" },
+            "Pompa Air": { en: "Water Pump", id: "Pompa Air" },
+            "Air Fryer": { en: "Air Fryer", id: "Air Fryer" },
+            "Electric Kettle": { en: "Electric Kettle", id: "Teko Listrik" },
+            "Blender": { en: "Blender / Juicer", id: "Blender / Juicer" },
+            "Coffee Maker": { en: "Coffee Maker", id: "Mesin Kopi" },
+            "Toaster": { en: "Bread Toaster", id: "Pemanggang Roti" },
+            "Electric Oven": { en: "Electric Oven", id: "Oven Listrik" },
+            "Kitchen Hood": { en: "Kitchen Exhaust Hood", id: "Penghisap Asap Dapur" },
+            "Chest Freezer": { en: "Chest Freezer", id: "Freezer Box" },
+            "Dishwasher": { en: "Dishwasher", id: "Mesin Pencuci Piring" },
+            "Water Heater": { en: "Water Heater", id: "Pemanas Air Mandi" },
+            "Air Purifier": { en: "Air Purifier", id: "Penjernih Udara" },
+            "Dehumidifier": { en: "Dehumidifier", id: "Penyerap Lembap" },
+            "Exhaust Fan": { en: "Exhaust Fan", id: "Exhaust Fan" },
+            "Vacuum Cleaner": { en: "Vacuum Cleaner", id: "Penyedot Debu" },
+            "Clothes Dryer": { en: "Clothes Dryer", id: "Mesin Pengering Pakaian" },
+            "Hair Dryer": { en: "Hair Dryer", id: "Pengering Rambut" },
+            "Wi-Fi Router": { en: "Wi-Fi Router / Modem", id: "Router Wi-Fi / Modem" },
+            "Gaming Console": { en: "Gaming Console", id: "Konsol Game" },
+            "Soundbar": { en: "Soundbar / Speaker", id: "Soundbar / Speaker" },
+            "Printer": { en: "Inkjet / Laser Printer", id: "Printer" },
+            "External Monitor": { en: "External Monitor", id: "Monitor Eksternal" },
+            "CCTV Camera": { en: "CCTV / Smart Camera", id: "Kamera CCTV" },
+            "Phone Charger": { en: "Phone / Tablet Charger", id: "Charger HP / Tablet" }
+        };
+
+        var bilingualPhraseMap = [
+            { en: "Ceiling Fan", id: "Kipas Angin Plafon" },
+            { en: "Standing Fan", id: "Kipas Angin Berdiri" },
+            { en: "Wall Fan", id: "Kipas Angin Dinding" },
+            { en: "Table Fan", id: "Kipas Angin Meja" },
+            { en: "Desk Lamp", id: "Lampu Meja" },
+            { en: "Study Lamp", id: "Lampu Belajar" },
+            { en: "Night Light", id: "Lampu Tidur" },
+            { en: "Garden Light", id: "Lampu Taman" },
+            { en: "Steam Iron", id: "Setrika Uap" },
+            { en: "Hair Straightener", id: "Catokan Rambut" },
+            { en: "Hair Curler", id: "Pengeriting Rambut" },
+            { en: "Electric Shaver", id: "Alat Cukur Listrik" },
+            { en: "Electric Toothbrush", id: "Sikat Gigi Listrik" },
+            { en: "Induction Cooker", id: "Kompor Induksi" },
+            { en: "Slow Cooker", id: "Panci Masak Lambat" },
+            { en: "Pressure Cooker", id: "Panci Presto Listrik" },
+            { en: "Electric Grill", id: "Panggangan Listrik" },
+            { en: "Waffle Maker", id: "Pembuat Wafel" },
+            { en: "Sandwich Maker", id: "Pembuat Roti Lapis" },
+            { en: "Hand Mixer", id: "Mikser Tangan" },
+            { en: "Stand Mixer", id: "Mikser Duduk" },
+            { en: "Food Processor", id: "Pengolah Makanan" },
+            { en: "Soy Milk Maker", id: "Pembuat Susu Kedelai" },
+            { en: "Ice Maker", id: "Pembuat Es Batu" },
+            { en: "Wine Cooler", id: "Pendingin Anggur" },
+            { en: "Mini Fridge", id: "Kulkas Mini" },
+            { en: "Sewing Machine", id: "Mesin Jahit" },
+            { en: "Treadmill", id: "Treadmill" },
+            { en: "Massage Chair", id: "Kursi Pijat" },
+            { en: "Aquarium Pump", id: "Pompa Akuarium" },
+            { en: "Aquarium Heater", id: "Pemanas Akuarium" },
+            { en: "Aquarium Light", id: "Lampu Akuarium" },
+            { en: "Electric Guitar Amplifier", id: "Ampli Gitar Listrik" },
+            { en: "Home Theater", id: "Teater Rumah" },
+            { en: "Projector", id: "Proyektor" },
+            { en: "Set Top Box", id: "Set Top Box TV" },
+            { en: "Smart Speaker", id: "Speaker Pintar" },
+            { en: "Robot Vacuum", id: "Robot Penyedot Debu" },
+            { en: "Electric Blanket", id: "Selimut Listrik" },
+            { en: "Space Heater", id: "Pemanas Ruangan" },
+            { en: "Electric Bike Charger", id: "Charger Sepeda Listrik" },
+            { en: "Electric Car Charger", id: "Charger Mobil Listrik" },
+            { en: "Soldering Iron", id: "Solder Listrik" },
+            { en: "Electric Drill", id: "Bor Listrik" },
+            { en: "Humidifier", id: "Pelembap Udara" },
+            { en: "Aroma Diffuser", id: "Diffuser Aromaterapi" },
+            { en: "Mosquito Killer Lamp", id: "Lampu Perangkap Nyamuk" },
+            { en: "Electric Mosquito Racket", id: "Raket Nyamuk Listrik" }
+        ];
+
+        var wordPairsEnToId = {
+            "electric": "Listrik",
+            "smart": "Pintar",
+            "mini": "Mini",
+            "portable": "Portabel",
+            "digital": "Digital",
+            "automatic": "Otomatis",
+            "wireless": "Nirkabel",
+            "cordless": "Tanpa Kabel",
+            "charger": "Pengisi Daya",
+            "lamp": "Lampu",
+            "light": "Lampu",
+            "fan": "Kipas Angin",
+            "heater": "Pemanas",
+            "cooler": "Pendingin",
+            "pump": "Pompa",
+            "machine": "Mesin",
+            "maker": "Pembuat",
+            "cooker": "Pemasak",
+            "stove": "Kompor",
+            "oven": "Oven",
+            "grill": "Panggangan",
+            "iron": "Setrika",
+            "dryer": "Pengering",
+            "washer": "Pencuci",
+            "cleaner": "Pembersih",
+            "vacuum": "Penyedot Debu",
+            "filter": "Penyaring",
+            "purifier": "Penjernih",
+            "humidifier": "Pelembap",
+            "air": "Udara",
+            "water": "Air",
+            "coffee": "Kopi",
+            "tea": "Teh",
+            "rice": "Nasi",
+            "bread": "Roti",
+            "milk": "Susu",
+            "ice": "Es",
+            "food": "Makanan",
+            "hair": "Rambut",
+            "clothes": "Pakaian",
+            "dish": "Piring",
+            "room": "Ruangan",
+            "table": "Meja",
+            "desk": "Meja",
+            "wall": "Dinding",
+            "ceiling": "Plafon",
+            "floor": "Lantai",
+            "garden": "Taman",
+            "kitchen": "Dapur",
+            "bedroom": "Kamar Tidur",
+            "bathroom": "Kamar Mandi",
+            "office": "Kantor",
+            "car": "Mobil",
+            "bike": "Sepeda",
+            "battery": "Baterai",
+            "power": "Daya",
+            "supply": "Catu Daya",
+            "speaker": "Speaker",
+            "monitor": "Monitor",
+            "screen": "Layar",
+            "camera": "Kamera",
+            "printer": "Printer",
+            "scanner": "Pemindai",
+            "router": "Router",
+            "drill": "Bor",
+            "saw": "Gergaji",
+            "chair": "Kursi",
+            "bed": "Tempat Tidur",
+            "blanket": "Selimut"
+        };
+
+        var wordPairsIdToEn = {};
+        Object.keys(wordPairsEnToId).forEach(function(enWord) {
+            var idWord = wordPairsEnToId[enWord].toLowerCase();
+            if (!wordPairsIdToEn[idWord]) {
+                wordPairsIdToEn[idWord] = enWord.charAt(0).toUpperCase() + enWord.slice(1);
+            }
+        });
+        wordPairsIdToEn["kulkas"] = "Refrigerator";
+        wordPairsIdToEn["lemari es"] = "Refrigerator";
+        wordPairsIdToEn["kipas"] = "Fan";
+        wordPairsIdToEn["ac"] = "Air Conditioner";
+        wordPairsIdToEn["tv"] = "Television";
+        wordPairsIdToEn["televisi"] = "Television";
+        wordPairsIdToEn["hp"] = "Phone";
+        wordPairsIdToEn["ponsel"] = "Phone";
+        wordPairsIdToEn["komputer"] = "Computer";
+        wordPairsIdToEn["pemanas"] = "Heater";
+        wordPairsIdToEn["pendingin"] = "Cooler";
+        wordPairsIdToEn["lampu"] = "Lamp";
+        wordPairsIdToEn["setrika"] = "Iron";
+        wordPairsIdToEn["pompa"] = "Pump";
+        wordPairsIdToEn["mesin"] = "Machine";
+        wordPairsIdToEn["listrik"] = "Electric";
+        wordPairsIdToEn["uap"] = "Steam";
+        wordPairsIdToEn["belajar"] = "Study";
+        wordPairsIdToEn["tidur"] = "Night";
+        wordPairsIdToEn["mandi"] = "Bathroom";
+        wordPairsIdToEn["akuarium"] = "Aquarium";
+        wordPairsIdToEn["jahit"] = "Sewing";
+        wordPairsIdToEn["pijat"] = "Massage";
+        wordPairsIdToEn["nyamuk"] = "Mosquito";
+        wordPairsIdToEn["raket"] = "Racket";
+
+        function toTitleCase(str) {
+            return str.replace(/\w\S*/g, function(txt) {
+                if (txt.toUpperCase() === txt && txt.length <= 4) return txt;
+                return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+            });
+        }
+
+        function loadTranslationCache() {
+            try {
+                var raw = localStorage.getItem(TRANSLATION_CACHE_KEY);
+                var parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === "object") ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveTranslationCache(cache) {
+            try {
+                localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(cache));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function buildBilingualPair(rawInput) {
+            var clean = (rawInput || "").trim();
+            if (!clean) return { en: "", id: "" };
+            var lower = clean.toLowerCase();
+
+            var dictKeys = Object.keys(applianceDict);
+            for (var i = 0; i < dictKeys.length; i++) {
+                var k = dictKeys[i];
+                var pair = applianceDict[k];
+                if (k.toLowerCase() === lower || pair.en.toLowerCase() === lower || pair.id.toLowerCase() === lower) {
+                    return { en: pair.en, id: pair.id };
+                }
+            }
+
+            for (var p = 0; p < bilingualPhraseMap.length; p++) {
+                var bp = bilingualPhraseMap[p];
+                if (bp.en.toLowerCase() === lower || bp.id.toLowerCase() === lower) {
+                    return { en: bp.en, id: bp.id };
+                }
+            }
+
+            var cache = loadTranslationCache();
+            if (cache[lower] && cache[lower].en && cache[lower].id) {
+                return { en: cache[lower].en, id: cache[lower].id };
+            }
+
+            var tokens = clean.split(/\s+/);
+            var idHits = 0;
+            var enHits = 0;
+            tokens.forEach(function(tok) {
+                var tl = tok.toLowerCase().replace(/[^a-z0-9-]/g, "");
+                if (wordPairsIdToEn[tl]) idHits++;
+                if (wordPairsEnToId[tl]) enHits++;
+            });
+
+            if (idHits > enHits) {
+                var translatedEnWords = tokens.map(function(tok) {
+                    var tl = tok.toLowerCase().replace(/[^a-z0-9-]/g, "");
+                    return wordPairsIdToEn[tl] ? wordPairsIdToEn[tl] : toTitleCase(tok);
+                });
+                if (translatedEnWords.length === 2 && idHits === 2) {
+                    translatedEnWords = [translatedEnWords[1], translatedEnWords[0]];
+                }
+                return {
+                    en: translatedEnWords.join(" "),
+                    id: toTitleCase(clean)
+                };
+            } else if (enHits > 0) {
+                var translatedIdWords = tokens.map(function(tok) {
+                    var tl = tok.toLowerCase().replace(/[^a-z0-9-]/g, "");
+                    return wordPairsEnToId[tl] ? wordPairsEnToId[tl] : toTitleCase(tok);
+                });
+                if (translatedIdWords.length === 2 && enHits === 2) {
+                    translatedIdWords = [translatedIdWords[1], translatedIdWords[0]];
+                }
+                return {
+                    en: toTitleCase(clean),
+                    id: translatedIdWords.join(" ")
+                };
+            }
+
+            var formatted = toTitleCase(clean);
+            return { en: formatted, id: formatted };
+        }
+
+        function enrichCustomEntryTranslationAsync(entry) {
+            if (!entry || !entry.origName) return;
+            var raw = entry.origName.trim();
+            var lower = raw.toLowerCase();
+
+            ["en", "id"].forEach(function(targetLang) {
+                var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+                    targetLang + "&dt=t&q=" + encodeURIComponent(raw);
+
+                fetch(url)
+                    .then(function(res) { return res.ok ? res.json() : null; })
+                    .then(function(json) {
+                        if (!json || !Array.isArray(json[0])) return;
+                        var translated = "";
+                        json[0].forEach(function(chunk) {
+                            if (chunk && chunk[0]) translated += chunk[0];
+                        });
+                        translated = toTitleCase(translated.trim());
+                        if (!translated) return;
+
+                        entry[targetLang] = translated;
+                        if (targetLang === "en") {
+                            entry.origName = translated;
+                        }
+
+                        var cache = loadTranslationCache();
+                        cache[lower] = { en: entry.en, id: entry.id };
+                        cache[entry.en.toLowerCase()] = { en: entry.en, id: entry.id };
+                        cache[entry.id.toLowerCase()] = { en: entry.en, id: entry.id };
+                        saveTranslationCache(cache);
+
+                        var customSaved = loadCustomCatalogFromStorage();
+                        var updated = false;
+                        customSaved.forEach(function(c) {
+                            if (c.code === entry.code) {
+                                c.name = entry.en;
+                                c.en = entry.en;
+                                c.id = entry.id;
+                                updated = true;
+                            }
+                        });
+                        if (updated) {
+                            saveCustomCatalogToStorage(customSaved);
+                        }
+
+                        var tbody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+                        if (tbody) {
+                            for (var r = 0; r < tbody.rows.length; r++) {
+                                if (tbody.rows[r].cells[0].innerText.trim() === entry.code) {
+                                    tbody.rows[r].cells[1].setAttribute("data-orig", entry.en);
+                                    tbody.rows[r].cells[1].setAttribute("data-en", entry.en);
+                                    tbody.rows[r].cells[1].setAttribute("data-id", entry.id);
+                                    tbody.rows[r].cells[1].innerText = entry[currentLang];
+                                }
+                            }
+                        }
+
+                        syncDropdownLockState();
+                        recalculate(false);
+                    })
+                    .catch(function() {
+                        // Offline or blocked network: keep local heuristic bilingual pair
+                    });
+            });
+        }
+
+        var extraHouseholdCatalog = [
+            { code: "APP-AF01", name: "Air Fryer", watts: 1200 },
+            { code: "APP-EK01", name: "Electric Kettle", watts: 1500 },
+            { code: "APP-BL01", name: "Blender", watts: 300 },
+            { code: "APP-CM01", name: "Coffee Maker", watts: 800 },
+            { code: "APP-TS01", name: "Toaster", watts: 850 },
+            { code: "APP-OV01", name: "Electric Oven", watts: 1200 },
+            { code: "APP-KH01", name: "Kitchen Hood", watts: 120 },
+            { code: "APP-FZ01", name: "Chest Freezer", watts: 200 },
+            { code: "APP-DW01", name: "Dishwasher", watts: 1200 },
+            { code: "APP-WH01", name: "Water Heater", watts: 1500 },
+            { code: "APP-AP01", name: "Air Purifier", watts: 45 },
+            { code: "APP-DH01", name: "Dehumidifier", watts: 250 },
+            { code: "APP-EF01", name: "Exhaust Fan", watts: 35 },
+            { code: "APP-VC01", name: "Vacuum Cleaner", watts: 800 },
+            { code: "APP-CD01", name: "Clothes Dryer", watts: 1800 },
+            { code: "APP-HD01", name: "Hair Dryer", watts: 1000 },
+            { code: "APP-WF01", name: "Wi-Fi Router", watts: 15 },
+            { code: "APP-GC01", name: "Gaming Console", watts: 160 },
+            { code: "APP-SB01", name: "Soundbar", watts: 90 },
+            { code: "APP-PR01", name: "Printer", watts: 50 },
+            { code: "APP-MN01", name: "External Monitor", watts: 35 },
+            { code: "APP-CC01", name: "CCTV Camera", watts: 10 },
+            { code: "APP-PC01", name: "Phone Charger", watts: 20 }
+        ];
+
+        var typicalWattageMap = [
+            { keywords: ["kulkas", "refrigerator", "fridge"], watts: 150 },
+            { keywords: ["mesin cuci", "washing"], watts: 400 },
+            { keywords: ["lampu", "lamp", "led", "bulb"], watts: 15 },
+            { keywords: ["exhaust fan"], watts: 35 },
+            { keywords: ["kipas", "fan"], watts: 55 },
+            { keywords: ["setrika", "iron"], watts: 350 },
+            { keywords: ["kompor", "stove", "induction"], watts: 1000 },
+            { keywords: ["penanak nasi", "rice cooker", "magic com"], watts: 350 },
+            { keywords: ["televisi", "television", "tv"], watts: 100 },
+            { keywords: ["ac", "air conditioner", "pendingin"], watts: 800 },
+            { keywords: ["dispenser"], watts: 350 },
+            { keywords: ["microwave"], watts: 900 },
+            { keywords: ["pompa", "pump"], watts: 250 },
+            { keywords: ["komputer", "pc", "desktop"], watts: 250 },
+            { keywords: ["laptop"], watts: 65 },
+            { keywords: ["air fryer"], watts: 1200 },
+            { keywords: ["kettle", "teko"], watts: 1500 },
+            { keywords: ["blender", "juicer"], watts: 300 },
+            { keywords: ["coffee", "kopi"], watts: 800 },
+            { keywords: ["toaster", "pemanggang"], watts: 850 },
+            { keywords: ["oven"], watts: 1200 },
+            { keywords: ["hood", "penghisap asap"], watts: 120 },
+            { keywords: ["freezer"], watts: 200 },
+            { keywords: ["dishwasher", "pencuci piring"], watts: 1200 },
+            { keywords: ["water heater", "pemanas air"], watts: 1500 },
+            { keywords: ["air purifier", "penjernih udara"], watts: 45 },
+            { keywords: ["dehumidifier", "penyerap lembap"], watts: 250 },
+            { keywords: ["vacuum", "penyedot debu"], watts: 800 },
+            { keywords: ["clothes dryer", "pengering pakaian"], watts: 1800 },
+            { keywords: ["hair dryer", "pengering rambut"], watts: 1000 },
+            { keywords: ["router", "modem", "wi-fi", "wifi"], watts: 15 },
+            { keywords: ["gaming", "console", "konsol"], watts: 160 },
+            { keywords: ["soundbar", "speaker"], watts: 90 },
+            { keywords: ["printer"], watts: 50 },
+            { keywords: ["monitor"], watts: 35 },
+            { keywords: ["cctv", "camera", "kamera"], watts: 10 },
+            { keywords: ["charger", "phone", "tablet"], watts: 20 }
+        ];
+
+        function loadCustomCatalogFromStorage() {
+            try {
+                var raw = localStorage.getItem(CUSTOM_CATALOG_KEY);
+                var parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCustomCatalogToStorage(list) {
+            try {
+                localStorage.setItem(CUSTOM_CATALOG_KEY, JSON.stringify(list));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function getTypicalWattage(applianceLabel) {
+            if (!applianceLabel) return null;
+            var lower = applianceLabel.trim().toLowerCase();
+
+            var customSaved = loadCustomCatalogFromStorage();
+            for (var c = 0; c < customSaved.length; c++) {
+                var cName = (customSaved[c].name || "").trim().toLowerCase();
+                var cEn = (customSaved[c].en || "").trim().toLowerCase();
+                var cId = (customSaved[c].id || "").trim().toLowerCase();
+                if ((cName === lower || cEn === lower || cId === lower) && customSaved[c].watts > 0) {
+                    return customSaved[c].watts;
+                }
+            }
+
+            for (var i = 0; i < typicalWattageMap.length; i++) {
+                var keys = typicalWattageMap[i].keywords;
+                for (var k = 0; k < keys.length; k++) {
+                    if (lower.indexOf(keys[k]) !== -1) {
+                        return typicalWattageMap[i].watts;
+                    }
+                }
+            }
+            return null;
+        }
+
+        var applianceCatalog = [];
+        var selectedCatalogEntry = null;
+
+        function translateApplianceText(rawText, lang, rowEl) {
+            if (rowEl) {
+                var attrVal = rowEl.getAttribute("data-" + lang);
+                if (attrVal) return attrVal;
+            }
+            var trimmed = (rawText || "").trim();
+            var lower = trimmed.toLowerCase();
+
+            for (var i = 0; i < applianceCatalog.length; i++) {
+                var item = applianceCatalog[i];
+                if (item.origName.toLowerCase() === lower ||
+                    (item.en && item.en.toLowerCase() === lower) ||
+                    (item.id && item.id.toLowerCase() === lower)) {
+                    return item[lang] || item.origName;
+                }
+            }
+
+            if (applianceDict[trimmed]) {
+                return applianceDict[trimmed][lang];
+            }
+
+            var pair = buildBilingualPair(trimmed);
+            return pair[lang] || rawText;
+        }
+
+        function registerCatalogEntry(code, origName, isCustom, enOverride, idOverride) {
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            var pair = buildBilingualPair(origName);
+            var enText = enOverride || pair.en || origName.trim();
+            var idText = idOverride || pair.id || origName.trim();
+
+            var existingIdx = applianceCatalog.findIndex(function(item) {
+                return item.code === code ||
+                    item.origName.toLowerCase() === origName.trim().toLowerCase() ||
+                    item.en.toLowerCase() === enText.toLowerCase() ||
+                    item.id.toLowerCase() === idText.toLowerCase();
+            });
+            if (existingIdx !== -1) {
+                return applianceCatalog[existingIdx];
+            }
+
+            var entry = {
+                code: code,
+                origName: origName.trim(),
+                en: enText,
+                id: idText,
+                origIndex: applianceCatalog.length + 1,
+                isCustom: !!isCustom
+            };
+            applianceCatalog.push(entry);
+
+            if (hiddenSelect) {
+                var existsInSelect = false;
+                for (var i = 0; i < hiddenSelect.options.length; i++) {
+                    if (hiddenSelect.options[i].value === code) {
+                        existsInSelect = true;
+                        break;
+                    }
+                }
+                if (!existsInSelect) {
+                    var opt = document.createElement("option");
+                    opt.value = code;
+                    opt.text = entry[currentLang];
+                    opt.setAttribute("data-orig", origName.trim());
+                    hiddenSelect.appendChild(opt);
+                }
+            }
+
+            return entry;
+        }
+
+        function deleteCustomApplianceEntry(entry) {
+            if (!entry || !entry.isCustom) return;
+            if (isEntryLocked(entry)) return;
+
+            applianceCatalog = applianceCatalog.filter(function(item) {
+                return item.code !== entry.code;
+            });
+
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            if (hiddenSelect) {
+                for (var i = hiddenSelect.options.length - 1; i >= 1; i--) {
+                    if (hiddenSelect.options[i].value === entry.code) {
+                        hiddenSelect.remove(i);
+                    }
+                }
+            }
+
+            var customSaved = loadCustomCatalogFromStorage().filter(function(c) {
+                return c.code !== entry.code &&
+                    (c.name || "").trim().toLowerCase() !== entry.origName.toLowerCase();
+            });
+            saveCustomCatalogToStorage(customSaved);
+
+            var appInput = document.getElementById("ApplianceInput");
+            var powerInput = document.getElementById("Power");
+            var typedLower = appInput ? appInput.value.trim().toLowerCase() : "";
+            if ((selectedCatalogEntry && selectedCatalogEntry.code === entry.code) ||
+                (typedLower && (typedLower === entry.origName.toLowerCase() || typedLower === entry.en.toLowerCase() || typedLower === entry.id.toLowerCase()))) {
+                selectedCatalogEntry = null;
+                if (appInput) appInput.value = "";
+                if (hiddenSelect) hiddenSelect.selectedIndex = 0;
+                if (powerInput && powerInput.classList.contains("is-suggested")) {
+                    powerInput.value = "";
+                    powerInput.classList.remove("is-suggested");
+                    delete powerInput.dataset.suggestedWatts;
+                    updateEditableBadge(null);
+                }
+            }
+
+            syncDropdownLockState();
+        }
+
+        (function initializeApplianceCatalog() {
+            var dropdown = document.getElementById("SelectedApplianceName");
+            if (!dropdown) return;
+
+            for (var i = 1; i < dropdown.options.length; i++) {
+                var opt = dropdown.options[i];
+                var orig = opt.text.trim();
+                opt.setAttribute("data-orig", orig);
+                registerCatalogEntry(opt.value, orig, false);
+            }
+
+            extraHouseholdCatalog.forEach(function(item) {
+                var lowerName = item.name.toLowerCase();
+                var translatedId = (applianceDict[item.name] && applianceDict[item.name].id) ? applianceDict[item.name].id.toLowerCase() : "";
+                var alreadyExists = applianceCatalog.some(function(c) {
+                    var cl = c.origName.toLowerCase();
+                    return cl === lowerName || (translatedId && cl === translatedId);
+                });
+
+                if (!alreadyExists) {
+                    var codeExists = applianceCatalog.some(function(c) { return c.code === item.code; });
+                    registerCatalogEntry(codeExists ? ("EXT-" + item.code) : item.code, item.name, false);
+                }
+            });
+
+            var savedCustom = loadCustomCatalogFromStorage();
+            savedCustom.forEach(function(cItem) {
+                if (cItem && cItem.code && (cItem.name || cItem.en || cItem.id)) {
+                    var baseName = cItem.en || cItem.name || cItem.id;
+                    var entry = registerCatalogEntry(cItem.code, baseName, true, cItem.en, cItem.id);
+                    if (entry && entry.en === entry.id) {
+                        enrichCustomEntryTranslationAsync(entry);
+                    }
+                }
+            });
+        })();
+
+        function findCatalogEntryByQuery(text) {
+            if (!text) return null;
+            var q = text.trim().toLowerCase();
+            if (!q) return null;
+
+            for (var i = 0; i < applianceCatalog.length; i++) {
+                var entry = applianceCatalog[i];
+                if (entry.origName.toLowerCase() === q ||
+                    (entry.en && entry.en.toLowerCase() === q) ||
+                    (entry.id && entry.id.toLowerCase() === q)) {
+                    return entry;
+                }
+            }
+            return null;
+        }
+
+        function getLockedSetsFromTable() {
+            var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            var addedValues = {};
+            var addedNames = {};
+
+            if (tableBody) {
+                for (var r = 0; r < tableBody.rows.length; r++) {
+                    var rowId = tableBody.rows[r].cells[0].innerText.trim();
+                    var cell = tableBody.rows[r].cells[1];
+                    var rowOrig = (cell.getAttribute("data-orig") || cell.innerText).trim().toLowerCase();
+                    var rowEn = (cell.getAttribute("data-en") || "").trim().toLowerCase();
+                    var rowIdName = (cell.getAttribute("data-id") || "").trim().toLowerCase();
+                    if (rowId) addedValues[rowId] = true;
+                    if (rowOrig) addedNames[rowOrig] = true;
+                    if (rowEn) addedNames[rowEn] = true;
+                    if (rowIdName) addedNames[rowIdName] = true;
+                }
+            }
+            return { addedValues: addedValues, addedNames: addedNames };
+        }
+
+        function isEntryLocked(entry, lockSets) {
+            if (!entry) return false;
+            var sets = lockSets || getLockedSetsFromTable();
+            return !!(
+                sets.addedValues[entry.code] ||
+                sets.addedNames[entry.origName.toLowerCase()] ||
+                (entry.en && sets.addedNames[entry.en.toLowerCase()]) ||
+                (entry.id && sets.addedNames[entry.id.toLowerCase()])
+            );
+        }
+
+        function renderComboList(filterQuery) {
+            var listEl = document.getElementById("applianceComboList");
+            if (!listEl) return;
+
+            var q = (filterQuery || "").trim().toLowerCase();
+            var lockSets = getLockedSetsFromTable();
+
+            var unlockedEntries = [];
+            var lockedEntries = [];
+
+            applianceCatalog.forEach(function(entry) {
+                var label = entry[currentLang] || entry.origName;
+                var matchesFilter = !q ||
+                    label.toLowerCase().indexOf(q) !== -1 ||
+                    entry.origName.toLowerCase().indexOf(q) !== -1 ||
+                    (entry.en && entry.en.toLowerCase().indexOf(q) !== -1) ||
+                    (entry.id && entry.id.toLowerCase().indexOf(q) !== -1);
+
+                if (!matchesFilter) return;
+
+                if (isEntryLocked(entry, lockSets)) {
+                    lockedEntries.push(entry);
+                } else {
+                    unlockedEntries.push(entry);
+                }
+            });
+
+            unlockedEntries.sort(function(a, b) { return a.origIndex - b.origIndex; });
+            lockedEntries.sort(function(a, b) { return a.origIndex - b.origIndex; });
+
+            listEl.innerHTML = "";
+
+            var manualLi = document.createElement("li");
+            manualLi.className = "combo-option combo-manual-action";
+            manualLi.innerText = translations[currentLang].typeCustomAction;
+            manualLi.addEventListener("mousedown", function(e) {
+                e.preventDefault();
+                var appInput = document.getElementById("ApplianceInput");
+                var hiddenSelect = document.getElementById("SelectedApplianceName");
+                selectedCatalogEntry = null;
+                if (hiddenSelect) hiddenSelect.value = "";
+                if (appInput) {
+                    appInput.value = "";
+                    appInput.focus();
+                }
+                closeComboDropdown();
+            });
+            listEl.appendChild(manualLi);
+
+            function buildOptionRow(entry, locked) {
+                var label = entry[currentLang] || entry.origName;
+                var li = document.createElement("li");
+                li.className = locked ? "combo-option option-locked" : "combo-option";
+                li.setAttribute("role", "option");
+                if (locked) li.setAttribute("aria-disabled", "true");
+
+                var textSpan = document.createElement("span");
+                textSpan.className = "combo-option-label";
+                textSpan.innerText = locked ? (label + translations[currentLang].lockedSuffix) : label;
+                li.appendChild(textSpan);
+
+                if (entry.isCustom) {
+                    var actionsWrap = document.createElement("span");
+                    actionsWrap.className = "combo-option-actions";
+
+                    var badge = document.createElement("span");
+                    badge.className = "combo-custom-badge";
+                    badge.innerText = translations[currentLang].customBadge;
+                    actionsWrap.appendChild(badge);
+
+                    var delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = locked ? "combo-delete-custom-btn locked-delete" : "combo-delete-custom-btn";
+                    delBtn.innerHTML = "×";
+                    delBtn.disabled = locked;
+                    delBtn.title = locked
+                        ? translations[currentLang].deleteCustomLockedTitle
+                        : translations[currentLang].deleteCustomTitle;
+                    delBtn.setAttribute("aria-label", delBtn.title);
+
+                    delBtn.addEventListener("mousedown", function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!locked) {
+                            deleteCustomApplianceEntry(entry);
+                        }
+                    });
+
+                    actionsWrap.appendChild(delBtn);
+                    li.appendChild(actionsWrap);
+                }
+
+                li.addEventListener("mousedown", function(e) {
+                    e.preventDefault();
+                    if (!locked) {
+                        selectApplianceEntry(entry);
+                        closeComboDropdown();
+                    }
+                });
+
+                return li;
+            }
+
+            unlockedEntries.forEach(function(entry) {
+                listEl.appendChild(buildOptionRow(entry, false));
+            });
+
+            lockedEntries.forEach(function(entry) {
+                listEl.appendChild(buildOptionRow(entry, true));
+            });
+
+            if (q && !findCatalogEntryByQuery(q)) {
+                var previewPair = buildBilingualPair(filterQuery.trim());
+                var previewDisplay = previewPair[currentLang] || filterQuery.trim();
+                var hintLi = document.createElement("li");
+                hintLi.className = "combo-custom-hint";
+                hintLi.innerText = translations[currentLang].customTypeHint.replace("{name}", previewDisplay);
+                hintLi.addEventListener("mousedown", function(e) {
+                    e.preventDefault();
+                    normalizeTypedInputToCurrentLang();
+                    closeComboDropdown();
+                    var qtyInput = document.getElementById("NumberOfAppliance");
+                    if (qtyInput) qtyInput.focus();
+                });
+                listEl.appendChild(hintLi);
+            }
+        }
+
+        function openComboDropdown(showAll) {
+            var wrap = document.getElementById("applianceComboWrap");
+            var input = document.getElementById("ApplianceInput");
+            if (!wrap || !input) return;
+            renderComboList(showAll ? "" : input.value);
+            wrap.classList.add("open");
+        }
+
+        function closeComboDropdown() {
+            var wrap = document.getElementById("applianceComboWrap");
+            if (wrap) wrap.classList.remove("open");
+        }
+
+        function applySuggestedPowerForLabel(origOrTypedName) {
+            var powerInput = document.getElementById("Power");
+            if (!powerInput) return;
+
+            var typicalW = getTypicalWattage(origOrTypedName);
+            if (typicalW && (powerInput.value === "" || powerInput.classList.contains("is-suggested"))) {
+                powerInput.value = typicalW;
+                powerInput.classList.add("is-suggested");
+                powerInput.dataset.suggestedWatts = typicalW;
+                updateEditableBadge(typicalW);
+
+                if (window.spawnSparks) {
+                    window.spawnSparks(powerInput, 10);
+                }
+            }
+        }
+
+        function selectApplianceEntry(entry) {
+            var input = document.getElementById("ApplianceInput");
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            if (!input) return;
+
+            selectedCatalogEntry = entry;
+            input.value = entry[currentLang] || entry.origName;
+            if (hiddenSelect) hiddenSelect.value = entry.code;
+
+            applySuggestedPowerForLabel(entry.origName);
+        }
+
+        function normalizeTypedInputToCurrentLang() {
+            var appInput = document.getElementById("ApplianceInput");
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            if (!appInput) return null;
+
+            var raw = appInput.value.trim();
+            if (!raw) return null;
+
+            var matched = findCatalogEntryByQuery(raw);
+            if (matched) {
+                if (!isEntryLocked(matched)) {
+                    selectApplianceEntry(matched);
+                } else {
+                    appInput.value = matched[currentLang] || matched.origName;
+                }
+                return matched;
+            }
+
+            var pair = buildBilingualPair(raw);
+            var targetDisplay = pair[currentLang] || toTitleCase(raw);
+            if (appInput.value !== targetDisplay) {
+                appInput.value = targetDisplay;
+                if (window.spawnSparks) {
+                    window.spawnSparks(appInput, 10);
+                }
+            }
+            if (hiddenSelect) hiddenSelect.value = "";
+            applySuggestedPowerForLabel(pair.en || raw);
+            return null;
+        }
+
+        function syncDropdownLockState() {
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            var input = document.getElementById("ApplianceInput");
+            var lockSets = getLockedSetsFromTable();
+
+            if (hiddenSelect) {
+                var placeholderOpt = hiddenSelect.options[0];
+                var unlockedOpts = [];
+                var lockedOpts = [];
+
+                applianceCatalog.forEach(function(entry) {
+                    var opt = null;
+                    for (var i = 1; i < hiddenSelect.options.length; i++) {
+                        if (hiddenSelect.options[i].value === entry.code) {
+                            opt = hiddenSelect.options[i];
+                            break;
+                        }
+                    }
+                    if (!opt) return;
+
+                    var baseLabel = entry[currentLang] || entry.origName;
+                    if (isEntryLocked(entry, lockSets)) {
+                        opt.disabled = true;
+                        opt.classList.add("option-locked");
+                        opt.text = baseLabel + translations[currentLang].lockedSuffix;
+                        lockedOpts.push({ entry: entry, opt: opt });
+                    } else {
+                        opt.disabled = false;
+                        opt.classList.remove("option-locked");
+                        opt.text = baseLabel;
+                        unlockedOpts.push({ entry: entry, opt: opt });
+                    }
+                });
+
+                unlockedOpts.sort(function(a, b) { return a.entry.origIndex - b.entry.origIndex; });
+                lockedOpts.sort(function(a, b) { return a.entry.origIndex - b.entry.origIndex; });
+
+                hiddenSelect.innerHTML = "";
+                if (placeholderOpt) hiddenSelect.appendChild(placeholderOpt);
+                unlockedOpts.forEach(function(x) { hiddenSelect.appendChild(x.opt); });
+                lockedOpts.forEach(function(x) { hiddenSelect.appendChild(x.opt); });
+            }
+
+            if (selectedCatalogEntry && isEntryLocked(selectedCatalogEntry, lockSets)) {
+                selectedCatalogEntry = null;
+                if (input) input.value = "";
+                if (hiddenSelect) hiddenSelect.selectedIndex = 0;
+            }
+
+            renderComboList(input ? input.value : "");
+        }
+
+        function setTextIfExists(id, text, isHtml) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (isHtml) {
+                el.innerHTML = text;
+            } else {
+                el.innerText = text;
+            }
+        }
+
+        function updateEditableBadge(watts) {
+            var badge = document.getElementById("powerEditableBadge");
+            if (!badge) return;
+            if (watts) {
+                badge.innerText = translations[currentLang].editableHint.replace("{w}", watts);
+                badge.classList.add("visible");
+            } else {
+                badge.classList.remove("visible");
+            }
+        }
+
+        function syncPrintMetadata() {
+            var plnSelect = document.getElementById("PlnGolonganSelect");
+            var printLabel = document.getElementById("printGolonganLabel");
+            var printHeaderGol = document.getElementById("printHeaderGolongan");
+            var printDateEl = document.getElementById("printFormattedDate");
+
+            var golText = "";
+            if (plnSelect && plnSelect.selectedIndex >= 0) {
+                golText = plnSelect.options[plnSelect.selectedIndex].text;
+            }
+            if (printLabel) printLabel.innerText = golText;
+            if (printHeaderGol) printHeaderGol.innerText = golText;
+            if (printDateEl) printDateEl.innerText = getFormattedReportDateTime();
+        }
+
+        function applyLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem("kalkulatorEnergiLang", lang);
+            var t = translations[lang];
+
+            document.title = t.docTitle;
+
+            document.querySelectorAll(".lang-btn").forEach(function(btn) {
+                btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+            });
+
+            setTextIfExists("splashSubtitle", t.splashSub);
+            setTextIfExists("splashSkipText", t.splashSkip);
+            setTextIfExists("mainPageTitle", t.pageTitle, true);
+            setTextIfExists("gridBadgeText", t.gridBadge);
+
+            setTextIfExists("printReportSub", t.printReportSub);
+            setTextIfExists("printDatePrefix", t.printDatePrefix);
+            setTextIfExists("printClassPrefix", t.printClassPrefix);
+            setTextIfExists("printFooterNote", t.printFooterNote);
+            setTextIfExists("printFooterPage", t.printFooterPage);
+
+            setTextIfExists("lblApplianceName", t.lblApplianceName);
+            setTextIfExists("lblNumberOfAppliance", t.lblNumberOfAppliance);
+            setTextIfExists("lblPower", t.lblPower);
+            setTextIfExists("lblUsagePerDay", t.lblUsagePerDay);
+            setTextIfExists("btnAdd", t.btnAdd);
+            setTextIfExists("btnClearAll", t.btnClearAll);
+            setTextIfExists("btnExportText", t.btnExportText);
+            setTextIfExists("expExcelLabel", t.expExcelLabel);
+            setTextIfExists("expCsvLabel", t.expCsvLabel);
+            setTextIfExists("expPdfLabel", t.expPdfLabel);
+            setTextIfExists("expJsonLabel", t.expJsonLabel);
+            setTextIfExists("breakdownTitle", t.breakdownTitle);
+            setTextIfExists("autoSaveText", t.autoSaveReady);
+
+            var powerInput = document.getElementById("Power");
+            if (powerInput && powerInput.dataset.suggestedWatts) {
+                updateEditableBadge(powerInput.dataset.suggestedWatts);
+            }
+
+            var appInput = document.getElementById("ApplianceInput");
+            if (appInput) {
+                appInput.placeholder = t.selectPlaceholder;
+                if (selectedCatalogEntry) {
+                    appInput.value = selectedCatalogEntry[lang] || selectedCatalogEntry.origName;
+                } else if (appInput.value.trim()) {
+                    var pair = buildBilingualPair(appInput.value.trim());
+                    appInput.value = pair[lang] || appInput.value;
+                }
+            }
+
+            var plnSelect = document.getElementById("PlnGolonganSelect");
+            if (plnSelect) {
+                for (var p = 0; p < plnSelect.options.length; p++) {
+                    var opt = plnSelect.options[p];
+                    var label = opt.getAttribute("data-" + lang);
+                    if (label) opt.text = label;
+                }
+            }
+            syncPrintMetadata();
+
+            var qtyEl = document.getElementById("NumberOfAppliance");
+            if (qtyEl) qtyEl.placeholder = t.phQty;
+            var powEl = document.getElementById("Power");
+            if (powEl) powEl.placeholder = t.phPower;
+            var useEl = document.getElementById("UsagePerDay");
+            if (useEl) useEl.placeholder = t.phUsage;
+
+            setTextIfExists("sumTarifTitle", t.sumTarifTitle);
+            setTextIfExists("sumPowerLabel", t.sumPowerLabel);
+            setTextIfExists("sumConsLabel", t.sumConsLabel);
+            setTextIfExists("sumDailyLabel", t.sumDailyLabel);
+            setTextIfExists("sumMonthlyLabel", t.sumMonthlyLabel);
+
+            setTextIfExists("thId", t.thId);
+            setTextIfExists("thName", t.thName);
+            setTextIfExists("thQty", t.thQty);
+            setTextIfExists("thPower", t.thPower);
+            setTextIfExists("thUsage", t.thUsage);
+            setTextIfExists("thCons", t.thCons);
+            setTextIfExists("thDaily", t.thDaily);
+            setTextIfExists("thMonthly", t.thMonthly);
+            setTextIfExists("thContrib", t.thContrib);
+            setTextIfExists("thAction", t.thAction);
+            setTextIfExists("tfTotalLabel", t.tfTotalLabel);
+
+            var tbody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            if (tbody) {
+                for (var r = 0; r < tbody.rows.length; r++) {
+                    var nameCell = tbody.rows[r].cells[1];
+                    if (!nameCell.getAttribute("data-orig")) {
+                        nameCell.setAttribute("data-orig", nameCell.innerText);
+                    }
+                    nameCell.innerText = translateApplianceText(nameCell.getAttribute("data-orig"), lang, nameCell);
+                }
+            }
+
+            document.querySelectorAll(".btn-remove-row").forEach(function(btn) {
+                btn.innerText = t.btnRemove;
+            });
+
+            syncDropdownLockState();
+            recalculate(true);
+        }
+
+        document.querySelectorAll(".lang-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                applyLanguage(this.getAttribute("data-lang"));
+            });
+        });
+
+        applyLanguage(currentLang);
+
+        // --- 2. Hybrid Combo Box Interactions & Smart Wattage Auto-Fill ---
+        (function() {
+            var comboWrap = document.getElementById("applianceComboWrap");
+            var appInput = document.getElementById("ApplianceInput");
+            var toggleBtn = document.getElementById("btnComboToggle");
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            var powerInput = document.getElementById("Power");
+
+            if (!comboWrap || !appInput || !powerInput) return;
+
+            function clearSuggestedStyle() {
+                powerInput.classList.remove("is-suggested");
+                delete powerInput.dataset.suggestedWatts;
+                updateEditableBadge(null);
+            }
+
+            appInput.addEventListener("focus", function() {
+                openComboDropdown(true);
+            });
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener("mousedown", function(e) {
+                    e.preventDefault();
+                    if (comboWrap.classList.contains("open")) {
+                        closeComboDropdown();
+                    } else {
+                        appInput.focus();
+                        openComboDropdown(true);
+                    }
+                });
+            }
+
+            appInput.addEventListener("input", function() {
+                var val = this.value;
+                var matchedEntry = findCatalogEntryByQuery(val);
+
+                if (matchedEntry && !isEntryLocked(matchedEntry)) {
+                    selectedCatalogEntry = matchedEntry;
+                    if (hiddenSelect) hiddenSelect.value = matchedEntry.code;
+                    applySuggestedPowerForLabel(matchedEntry.origName);
+                } else {
+                    selectedCatalogEntry = null;
+                    if (hiddenSelect) hiddenSelect.value = "";
+                    if (!val.trim()) {
+                        if (powerInput.classList.contains("is-suggested")) {
+                            powerInput.value = "";
+                        }
+                        clearSuggestedStyle();
+                    } else {
+                        var customSuggested = getTypicalWattage(val);
+                        if (customSuggested) {
+                            applySuggestedPowerForLabel(val);
+                        } else if (powerInput.classList.contains("is-suggested")) {
+                            powerInput.value = "";
+                            clearSuggestedStyle();
+                        }
+                    }
+                }
+
+                renderComboList(val);
+                comboWrap.classList.add("open");
+            });
+
+            appInput.addEventListener("keydown", function(e) {
+                if (e.key === "Escape") {
+                    closeComboDropdown();
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    normalizeTypedInputToCurrentLang();
+                    closeComboDropdown();
+                    var qtyInput = document.getElementById("NumberOfAppliance");
+                    if (qtyInput) qtyInput.focus();
+                }
+            });
+
+            document.addEventListener("mousedown", function(e) {
+                if (!comboWrap.contains(e.target)) {
+                    closeComboDropdown();
+                }
+            });
+
+            powerInput.addEventListener("input", function() {
+                if (this.classList.contains("is-suggested")) {
+                    clearSuggestedStyle();
+                }
+            });
+        })();
+
+        // --- 3. Live PLN Tariff Preset & Manual Rate Synchronization ---
+        (function() {
+            var plnSelect = document.getElementById("PlnGolonganSelect");
+            var tarifInput = document.getElementById("ParamTarifListrik");
+
+            if (plnSelect && tarifInput) {
+                plnSelect.addEventListener("change", function() {
+                    syncPrintMetadata();
+                    if (this.value !== "custom") {
+                        tarifInput.value = this.value;
+                        if (window.spawnSparks) {
+                            window.spawnSparks(tarifInput, 14);
+                        }
+                        recalculate();
+                    } else {
+                        tarifInput.focus();
+                        tarifInput.select();
+                    }
+                });
+
+                tarifInput.addEventListener("input", function() {
+                    var typedVal = Number(this.value);
+                    var matched = false;
+                    for (var i = 0; i < plnSelect.options.length; i++) {
+                        var optVal = plnSelect.options[i].value;
+                        if (optVal !== "custom" && Math.abs(Number(optVal) - typedVal) < 0.001) {
+                            plnSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (!matched) {
+                        plnSelect.value = "custom";
+                    }
+                    syncPrintMetadata();
+                    recalculate();
+                });
+            }
+        })();
+
+        // --- 4. Steady Ambient Energy Circuit Grid + Sleek Mouse Aura/Trail + Keystroke Sparks ---
+        (function() {
+            const canvas = document.getElementById("energyParticles");
+            const ctx = canvas.getContext("2d");
+            let nodes = [];
+            let sparks = [];
+            let mouseTrail = [];
+            const nodeCount = 75;
+
+            const mouse = { x: -9999, y: -9999, targetX: -9999, targetY: -9999, active: false };
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener("resize", resizeCanvas);
+            resizeCanvas();
+
+            window.addEventListener("mousemove", function(e) {
+                if (!mouse.active) {
+                    mouse.x = e.clientX;
+                    mouse.y = e.clientY;
+                }
+                mouse.targetX = e.clientX;
+                mouse.targetY = e.clientY;
+                mouse.active = true;
+
+                if (Math.random() > 0.35) {
+                    mouseTrail.push({
+                        x: e.clientX + (Math.random() - 0.5) * 6,
+                        y: e.clientY + (Math.random() - 0.5) * 6,
+                        vx: (Math.random() - 0.5) * 0.6,
+                        vy: (Math.random() - 0.5) * 0.6 - 0.25,
+                        life: 0.75,
+                        decay: 0.028,
+                        size: Math.random() * 1.8 + 1.0,
+                        isAmber: Math.random() > 0.5
+                    });
+                }
+            });
+
+            window.addEventListener("mouseleave", function() {
+                mouse.active = false;
+            });
+
+            for (let i = 0; i < nodeCount; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.8 + 1.5,
+                    speedX: (Math.random() - 0.5) * 0.85,
+                    speedY: (Math.random() - 0.5) * 0.85,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    isAmber: Math.random() > 0.45
+                });
+            }
+
+            window.spawnSparks = function(el, count) {
+                const rect = el.getBoundingClientRect();
+                const originX = rect.left + Math.min(rect.width - 16, Math.max(16, Math.random() * rect.width));
+                const originY = rect.top + rect.height / 2;
+
+                el.classList.add("spark-pulse");
+                clearTimeout(el._sparkTimer);
+                el._sparkTimer = setTimeout(function() {
+                    el.classList.remove("spark-pulse");
+                }, 180);
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 4.2 + 1.2;
+                    sparks.push({
+                        x: originX,
+                        y: originY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 0.9,
+                        life: 1.0,
+                        decay: Math.random() * 0.028 + 0.018,
+                        size: Math.random() * 3.2 + 1.5,
+                        color: Math.random() > 0.4 ? "245, 158, 11" : "56, 189, 248"
+                    });
+                }
+            };
+
+            document.querySelectorAll(".spark-input").forEach(function(input) {
+                input.addEventListener("input", function() {
+                    window.spawnSparks(this, 14);
+                });
+                input.addEventListener("change", function() {
+                    window.spawnSparks(this, 14);
+                });
+            });
+
+            function animateEnergy() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (mouse.active) {
+                    mouse.x += (mouse.targetX - mouse.x) * 0.22;
+                    mouse.y += (mouse.targetY - mouse.y) * 0.22;
+
+                    const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 130);
+                    grad.addColorStop(0, "rgba(56, 189, 248, 0.11)");
+                    grad.addColorStop(0.55, "rgba(245, 158, 11, 0.04)");
+                    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+                    ctx.beginPath();
+                    ctx.arc(mouse.x, mouse.y, 130, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+
+                for (let i = 0; i < nodes.length; i++) {
+                    let p = nodes[i];
+
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+
+                    if (mouse.active) {
+                        let mdx = mouse.x - p.x;
+                        let mdy = mouse.y - p.y;
+                        let mdist = Math.hypot(mdx, mdy);
+                        if (mdist < 165) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = p.isAmber
+                                ? `rgba(245, 158, 11, ${(1 - mdist / 165) * 0.35})`
+                                : `rgba(56, 189, 248, ${(1 - mdist / 165) * 0.35})`;
+                            ctx.lineWidth = 1.0;
+                            ctx.stroke();
+
+                            p.x += mdx * 0.004;
+                            p.y += mdy * 0.004;
+                        }
+                    }
+
+                    p.pulsePhase += 0.04;
+
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        let p2 = nodes[j];
+                        let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = p.isAmber
+                                ? `rgba(245, 158, 11, ${(1 - dist / 150) * 0.32})`
+                                : `rgba(56, 189, 248, ${(1 - dist / 150) * 0.32})`;
+                            ctx.lineWidth = 1.1;
+                            ctx.stroke();
+                        }
+                    }
+
+                    let glowAlpha = 0.6 + Math.sin(p.pulsePhase) * 0.35;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isAmber
+                        ? `rgba(245, 158, 11, ${glowAlpha})`
+                        : `rgba(56, 189, 248, ${glowAlpha})`;
+                    ctx.shadowBlur = 11;
+                    ctx.shadowColor = p.isAmber ? "rgba(245, 158, 11, 0.9)" : "rgba(56, 189, 248, 0.9)";
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                for (let i = mouseTrail.length - 1; i >= 0; i--) {
+                    let mt = mouseTrail[i];
+                    mt.x += mt.vx;
+                    mt.y += mt.vy;
+                    mt.life -= mt.decay;
+                    if (mt.life <= 0) {
+                        mouseTrail.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(mt.x, mt.y, mt.size, 0, Math.PI * 2);
+                    ctx.fillStyle = mt.isAmber
+                        ? `rgba(245, 158, 11, ${mt.life * 0.7})`
+                        : `rgba(56, 189, 248, ${mt.life * 0.7})`;
+                    ctx.fill();
+                }
+
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    let s = sparks[i];
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.vy += 0.05;
+                    s.life -= s.decay;
+
+                    if (s.life <= 0) {
+                        sparks.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${s.color}, ${s.life})`;
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = `rgba(${s.color}, 1)`;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                requestAnimationFrame(animateEnergy);
+            }
+            animateEnergy();
+        })();
+
+        // --- 5. Welcome Splash Enter Handler ---
+        (function() {
+            var splash = document.getElementById("energySplash");
+            function enterCalculator() {
+                if (!splash || splash.classList.contains("fade-out")) return;
+                splash.classList.add("fade-out");
+            }
+
+            if (splash) {
+                splash.addEventListener("click", enterCalculator);
+                document.addEventListener("keydown", function onFirstKey() {
+                    enterCalculator();
+                    document.removeEventListener("keydown", onFirstKey);
+                });
+            }
+        })();
+
+        // --- 6. Prevent Negative Values & Handle Sleek Custom Spinner Buttons ---
+        document.querySelectorAll(".no-negative").forEach(function(input) {
+            input.addEventListener("keydown", function(e) {
+                if (e.key === "-" || e.key === "e" || e.key === "E") {
+                    e.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function() {
+                if (this.value !== "" && Number(this.value) < 0) {
+                    this.value = 0;
+                }
+            });
+        });
+
+        document.querySelectorAll(".spin-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                var targetId = this.getAttribute("data-target");
+                var step = Number(this.getAttribute("data-step"));
+                var input = document.getElementById(targetId);
+                var currentVal = Number(input.value) || 0;
+                var nextVal = Math.max(0, currentVal + step);
+
+                if (targetId === "UsagePerDay" && nextVal > 24) {
+                    nextVal = 24;
+                }
+
+                input.value = nextVal;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+        });
+
+        // --- 7. Helper to Insert a Table Row + Persistence (localStorage) ---
+        function insertApplianceRow(item) {
+            var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            var newRow = tableBody.insertRow();
+
+            newRow.insertCell(0).innerText = item.id;
+
+            var nameCell = newRow.insertCell(1);
+            var pair = buildBilingualPair(item.origName);
+            var enVal = item.en || pair.en || item.origName;
+            var idVal = item.idName || pair.id || item.origName;
+
+            nameCell.setAttribute("data-orig", item.origName);
+            nameCell.setAttribute("data-en", enVal);
+            nameCell.setAttribute("data-id", idVal);
+            nameCell.innerText = translateApplianceText(item.origName, currentLang, nameCell);
+
+            newRow.insertCell(2).innerText = item.qty;
+            newRow.insertCell(3).innerText = new Intl.NumberFormat('en-US').format(item.power);
+            newRow.insertCell(4).innerText = item.usage;
+
+            newRow.insertCell(5);
+            newRow.insertCell(6);
+            newRow.insertCell(7);
+            newRow.insertCell(8);
+
+            newRow.insertCell(9).innerHTML = '<button type="button" class="btn btn-danger btn-sm btn-remove-row" onclick="this.closest(\'tr\').remove();syncDropdownLockState();recalculate();">' + translations[currentLang].btnRemove + '</button>';
+        }
+
+        var saveFlashTimer = null;
+        function saveStateToStorage() {
+            try {
+                var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+                var rows = tableBody.rows;
+                var items = [];
+
+                for (var i = 0; i < rows.length; i++) {
+                    var cell = rows[i].cells[1];
+                    items.push({
+                        id: rows[i].cells[0].innerText,
+                        origName: cell.getAttribute("data-orig") || cell.innerText,
+                        en: cell.getAttribute("data-en") || cell.innerText,
+                        idName: cell.getAttribute("data-id") || cell.innerText,
+                        qty: Number(rows[i].cells[2].innerText.replace(/,/g, '')) || 0,
+                        power: Number(rows[i].cells[3].innerText.replace(/,/g, '')) || 0,
+                        usage: Number(rows[i].cells[4].innerText.replace(/,/g, '')) || 0
+                    });
+                }
+
+                var state = {
+                    tariff: document.getElementById("ParamTarifListrik").value,
+                    golongan: document.getElementById("PlnGolonganSelect").value,
+                    items: items
+                };
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+                var statusEl = document.getElementById("autoSaveStatus");
+                var statusText = document.getElementById("autoSaveText");
+                if (statusEl && statusText) {
+                    statusEl.classList.add("saved");
+                    statusText.innerText = translations[currentLang].autoSaveSaved;
+                    clearTimeout(saveFlashTimer);
+                    saveFlashTimer = setTimeout(function() {
+                        statusEl.classList.remove("saved");
+                        statusText.innerText = translations[currentLang].autoSaveReady;
+                    }, 1600);
+                }
+            } catch (e) {
+                // Ignore storage quota errors in restricted/private mode
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                var state = JSON.parse(raw);
+                if (!state) return;
+
+                if (state.tariff) {
+                    document.getElementById("ParamTarifListrik").value = state.tariff;
+                }
+                if (state.golongan) {
+                    document.getElementById("PlnGolonganSelect").value = state.golongan;
+                }
+                syncPrintMetadata();
+
+                if (Array.isArray(state.items)) {
+                    var seenIds = {};
+                    state.items.forEach(function(item) {
+                        var key = String(item.id || item.origName).toLowerCase();
+                        if (!seenIds[key]) {
+                            seenIds[key] = true;
+                            if (!findCatalogEntryByQuery(item.origName)) {
+                                registerCatalogEntry(item.id, item.origName, true, item.en, item.idName);
+                            }
+                            insertApplianceRow(item);
+                        }
+                    });
+                }
+                syncDropdownLockState();
+                recalculate(true);
+            } catch (e) {
+                // Ignore malformed storage data
+            }
+        }
+
+        // --- 8. Visual Energy Breakdown Bar Renderer ---
+        function renderBreakdownBar(breakdownItems) {
+            var panel = document.getElementById("breakdownPanel");
+            var track = document.getElementById("breakdownBarTrack");
+            var legend = document.getElementById("breakdownLegend");
+            var topDriverEl = document.getElementById("breakdownTopDriver");
+
+            if (!panel || !track || !legend) return;
+
+            if (!breakdownItems || breakdownItems.length === 0) {
+                panel.classList.remove("has-data");
+                track.innerHTML = "";
+                legend.innerHTML = "";
+                if (topDriverEl) topDriverEl.innerText = "";
+                return;
+            }
+
+            panel.classList.add("has-data");
+            track.innerHTML = "";
+            legend.innerHTML = "";
+
+            var topItem = breakdownItems[0];
+            breakdownItems.forEach(function(item, idx) {
+                if (item.pct > topItem.pct) topItem = item;
+                var color = SEGMENT_COLORS[idx % SEGMENT_COLORS.length];
+                var pctFormatted = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(item.pct);
+
+                var seg = document.createElement("div");
+                seg.className = "breakdown-segment";
+                seg.style.width = item.pct + "%";
+                seg.style.backgroundColor = color;
+                seg.title = item.name + ": " + pctFormatted + "%";
+                track.appendChild(seg);
+
+                var leg = document.createElement("div");
+                leg.className = "legend-item";
+                leg.innerHTML =
+                    '<span class="legend-dot" style="background:' + color + ';"></span>' +
+                    '<span>' + item.name + ' (' + pctFormatted + '%)</span>';
+                legend.appendChild(leg);
+            });
+
+            if (topDriverEl && topItem) {
+                var topPct = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(topItem.pct);
+                topDriverEl.innerText = translations[currentLang].topDriverPrefix + topItem.name + " (" + topPct + "%)";
+            }
+        }
+
+        // --- 9. Multi-Format Export Engine (Styled Excel/Sheets .xlsx, CSV, Print/PDF, JSON) ---
+        (function() {
+            var btnExport = document.getElementById("btnExportMenu");
+            var menu = document.getElementById("exportMenu");
+
+            if (btnExport && menu) {
+                btnExport.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    menu.classList.toggle("open");
+                });
+
+                document.addEventListener("click", function() {
+                    menu.classList.remove("open");
+                });
+
+                menu.querySelectorAll(".export-item").forEach(function(itemBtn) {
+                    itemBtn.addEventListener("click", function() {
+                        var format = this.getAttribute("data-export");
+                        menu.classList.remove("open");
+                        exportTableData(format);
+                    });
+                });
+            }
+        })();
+
+        function gatherExportPayload() {
+            var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            var rows = tableBody.rows;
+            var tariff = Number(document.getElementById("ParamTarifListrik").value) || 0;
+            var plnSelect = document.getElementById("PlnGolonganSelect");
+            var golonganText = plnSelect.options[plnSelect.selectedIndex].text;
+
+            var records = [];
+            var topConsumer = null;
+
+            for (var i = 0; i < rows.length; i++) {
+                var rec = {
+                    id: rows[i].cells[0].innerText,
+                    name: rows[i].cells[1].innerText,
+                    qty: Number(rows[i].cells[2].innerText.replace(/,/g, '')) || 0,
+                    powerW: Number(rows[i].cells[3].innerText.replace(/,/g, '')) || 0,
+                    hoursPerDay: Number(rows[i].cells[4].innerText.replace(/,/g, '')) || 0,
+                    kwhPerDay: Number(rows[i].cells[5].innerText.replace(/,/g, '')) || 0,
+                    dailyCostRp: Number(rows[i].cells[6].innerText.replace(/,/g, '')) || 0,
+                    monthlyCostRp: Number(rows[i].cells[7].innerText.replace(/,/g, '')) || 0,
+                    contributionPct: (Number(rows[i].cells[8].innerText.replace(/%/g, '')) || 0) / 100,
+                    contributionText: rows[i].cells[8].innerText
+                };
+                if (!topConsumer || rec.monthlyCostRp > topConsumer.monthlyCostRp) {
+                    topConsumer = rec;
+                }
+                records.push(rec);
+            }
+
+            var totalMonthly = Number(document.getElementById("EstMonthlyCost").value.replace(/,/g, '')) || 0;
+
+            return {
+                application: "TrackMyEnergy",
+                author: "Baja",
+                language: currentLang.toUpperCase(),
+                generatedDate: getFileStampDate(),
+                generatedFormatted: getFormattedReportDateTime(),
+                plnClass: golonganText,
+                tariffPerKwhRp: tariff,
+                totals: {
+                    totalQty: Number(document.getElementById("FTotalNumOfAppliance").value.replace(/,/g, '')) || 0,
+                    totalPowerW: Number(document.getElementById("TotalPower").value.replace(/,/g, '')) || 0,
+                    totalHours: Number(document.getElementById("FTotalUsagePerDay").value.replace(/,/g, '')) || 0,
+                    totalDailyKwh: Number(document.getElementById("TotalConsumption").value.replace(/,/g, '')) || 0,
+                    totalDailyCostRp: Number(document.getElementById("TotalDailyCost").value.replace(/,/g, '')) || 0,
+                    estMonthlyCostRp: totalMonthly,
+                    estAnnualCostRp: totalMonthly * 12
+                },
+                highestConsumer: topConsumer ? {
+                    id: topConsumer.id,
+                    name: topConsumer.name,
+                    monthlyCostRp: topConsumer.monthlyCostRp,
+                    share: topConsumer.contributionText
+                } : null,
+                appliances: records
+            };
+        }
+
+        function triggerDownload(blob, filename) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportStyledExcel(data, fileBase) {
+            var wb = XLSX.utils.book_new();
+            var isId = currentLang === "id";
+
+            var thinBorder = {
+                top: { style: "thin", color: { rgb: "CBD5E1" } },
+                bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+                left: { style: "thin", color: { rgb: "CBD5E1" } },
+                right: { style: "thin", color: { rgb: "CBD5E1" } }
+            };
+
+            var bannerStyle = {
+                font: { name: "Segoe UI", sz: 15, bold: true, color: { rgb: "F59E0B" } },
+                fill: { fgColor: { rgb: "0F172A" } },
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var subBannerStyle = {
+                font: { name: "Segoe UI", sz: 10, italic: true, color: { rgb: "38BDF8" } },
+                fill: { fgColor: { rgb: "1E293B" } },
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var metaLabelStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "334155" } },
+                fill: { fgColor: { rgb: "F1F5F9" } },
+                border: thinBorder,
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var metaValStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "0284C7" } },
+                fill: { fgColor: { rgb: "FFFFFF" } },
+                border: thinBorder,
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var thStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "38BDF8" } },
+                fill: { fgColor: { rgb: "0F172A" } },
+                border: {
+                    top: { style: "medium", color: { rgb: "F59E0B" } },
+                    bottom: { style: "medium", color: { rgb: "F59E0B" } },
+                    left: { style: "thin", color: { rgb: "334155" } },
+                    right: { style: "thin", color: { rgb: "334155" } }
+                },
+                alignment: { vertical: "center", horizontal: "center", wrapText: true }
+            };
+
+            var totalStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "92400E" } },
+                fill: { fgColor: { rgb: "FEF3C7" } },
+                border: {
+                    top: { style: "medium", color: { rgb: "D97706" } },
+                    bottom: { style: "double", color: { rgb: "D97706" } },
+                    left: { style: "thin", color: { rgb: "FCD34D" } },
+                    right: { style: "thin", color: { rgb: "FCD34D" } }
+                },
+                alignment: { vertical: "center" }
+            };
+
+            var insightHeaderStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "0284C7" } },
+                border: thinBorder,
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var insightLabelStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "334155" } },
+                fill: { fgColor: { rgb: "F8FAFC" } },
+                border: thinBorder,
+                alignment: { vertical: "center", horizontal: "left" }
+            };
+
+            var insightValStyle = {
+                font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "059669" } },
+                fill: { fgColor: { rgb: "FFFFFF" } },
+                border: thinBorder,
+                alignment: { vertical: "center", horizontal: "right" }
+            };
+
+            var rowsAoa = [
+                [{ v: "  TrackMyEnergy — PLN ELECTRICITY ENERGY AUDIT", s: bannerStyle }, "", "", "", "", "", "", "", ""],
+                [{ v: isId ? "  Estimasi Konsumsi & Biaya Listrik Peralatan Rumah Tangga • Crafted by Baja" : "  Household & Office Electrical Appliance Consumption & Cost Report • Crafted by Baja", s: subBannerStyle }, "", "", "", "", "", "", "", ""],
+                [
+                    { v: isId ? "Golongan PLN:" : "PLN Tariff Class:", s: metaLabelStyle },
+                    { v: data.plnClass, s: metaValStyle },
+                    "",
+                    { v: isId ? "Tarif (Rp/kWh):" : "Tariff (Rp/kWh):", s: metaLabelStyle },
+                    { v: data.tariffPerKwhRp, t: "n", z: '"Rp "#,##0.00', s: metaValStyle },
+                    { v: isId ? "Tanggal Laporan:" : "Report Date:", s: metaLabelStyle },
+                    { v: data.generatedFormatted, s: metaValStyle },
+                    "", ""
+                ],
+                [],
+                [
+                    { v: isId ? "ID Alat" : "Appliance ID", s: thStyle },
+                    { v: isId ? "Nama Peralatan" : "Appliance Name", s: thStyle },
+                    { v: isId ? "Jumlah" : "Quantity", s: thStyle },
+                    { v: isId ? "Daya (W)" : "Power (W)", s: thStyle },
+                    { v: isId ? "Pemakaian / Hari (Jam)" : "Usage / Day (Hrs)", s: thStyle },
+                    { v: isId ? "Konsumsi / Hari (kWh)" : "Consumption / Day (kWh)", s: thStyle },
+                    { v: isId ? "Biaya Harian (Rp)" : "Daily Cost (Rp)", s: thStyle },
+                    { v: isId ? "Estimasi Bulanan (Rp)" : "Est. Monthly Cost (Rp)", s: thStyle },
+                    { v: isId ? "Kontribusi" : "Contribution", s: thStyle }
+                ]
+            ];
+
+            data.appliances.forEach(function(r, idx) {
+                var rowBg = idx % 2 === 0 ? "FFFFFF" : "F8FAFC";
+                var baseCell = {
+                    font: { name: "Segoe UI", sz: 10, color: { rgb: "0F172A" } },
+                    fill: { fgColor: { rgb: rowBg } },
+                    border: thinBorder,
+                    alignment: { vertical: "center" }
+                };
+
+                rowsAoa.push([
+                    Object.assign({}, baseCell, { v: r.id, alignment: { horizontal: "center", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.name, font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "0F172A" } } }),
+                    Object.assign({}, baseCell, { v: r.qty, t: "n", z: "#,##0", alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.powerW, t: "n", z: "#,##0", alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.hoursPerDay, t: "n", z: "#,##0.##", alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.kwhPerDay, t: "n", z: "#,##0.00", alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.dailyCostRp, t: "n", z: '"Rp "#,##0', alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.monthlyCostRp, t: "n", z: '"Rp "#,##0', font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "059669" } }, alignment: { horizontal: "right", vertical: "center" } }),
+                    Object.assign({}, baseCell, { v: r.contributionPct, t: "n", z: "0.00%", alignment: { horizontal: "right", vertical: "center" } })
+                ]);
+            });
+
+            rowsAoa.push([
+                Object.assign({}, totalStyle, { v: isId ? "TOTAL KEBUTUHAN LISTRIK" : "TOTAL ELECTRICITY REQUIREMENT" }),
+                Object.assign({}, totalStyle, { v: "" }),
+                Object.assign({}, totalStyle, { v: data.totals.totalQty, t: "n", z: "#,##0", alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: data.totals.totalPowerW, t: "n", z: "#,##0", alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: data.totals.totalHours, t: "n", z: "#,##0.##", alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: data.totals.totalDailyKwh, t: "n", z: "#,##0.00", alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: data.totals.totalDailyCostRp, t: "n", z: '"Rp "#,##0', alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: data.totals.estMonthlyCostRp, t: "n", z: '"Rp "#,##0', alignment: { horizontal: "right", vertical: "center" } }),
+                Object.assign({}, totalStyle, { v: 1, t: "n", z: "0%", alignment: { horizontal: "right", vertical: "center" } })
+            ]);
+
+            var totalRowIdx = rowsAoa.length - 1;
+
+            rowsAoa.push([]);
+            var insightHeaderIdx = rowsAoa.length;
+            rowsAoa.push([
+                { v: isId ? "  RINGKASAN & PROYEKSI BIAYA ENERGI" : "  KEY ENERGY INSIGHTS & ANNUAL PROJECTION", s: insightHeaderStyle },
+                "", "", "", "", "", "", "", ""
+            ]);
+
+            rowsAoa.push([
+                { v: isId ? "Konsumsi Tertinggi:" : "Highest Energy Driver:", s: insightLabelStyle },
+                { v: data.highestConsumer ? (data.highestConsumer.name + " (" + data.highestConsumer.share + ")") : "-", s: Object.assign({}, insightValStyle, { alignment: { horizontal: "left", vertical: "center" }, font: { name: "Segoe UI", sz: 10, bold: true, color: { rgb: "B45309" } } }) },
+                "",
+                { v: isId ? "Estimasi Tahunan (12 Bln):" : "Projected Annual Cost (12 Mo):", s: insightLabelStyle },
+                { v: data.totals.estAnnualCostRp, t: "n", z: '"Rp "#,##0', s: insightValStyle },
+                "", "", "", ""
+            ]);
+
+            var ws = XLSX.utils.aoa_to_sheet(rowsAoa);
+
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } },
+                { s: { r: 2, c: 1 }, e: { r: 2, c: 2 } },
+                { s: { r: 2, c: 6 }, e: { r: 2, c: 8 } },
+                { s: { r: totalRowIdx, c: 0 }, e: { r: totalRowIdx, c: 1 } },
+                { s: { r: insightHeaderIdx, c: 0 }, e: { r: insightHeaderIdx, c: 8 } },
+                { s: { r: insightHeaderIdx + 1, c: 1 }, e: { r: insightHeaderIdx + 1, c: 2 } },
+                { s: { r: insightHeaderIdx + 1, c: 4 }, e: { r: insightHeaderIdx + 1, c: 5 } }
+            ];
+
+            ws["!cols"] = [
+                { wch: 15 }, { wch: 26 }, { wch: 12 }, { wch: 14 },
+                { wch: 18 }, { wch: 22 }, { wch: 19 }, { wch: 23 }, { wch: 14 }
+            ];
+
+            var rowHeights = [{ hpt: 30 }, { hpt: 20 }, { hpt: 24 }, { hpt: 10 }, { hpt: 28 }];
+            for (var rIdx = 5; rIdx < rowsAoa.length; rIdx++) {
+                rowHeights.push({ hpt: 22 });
+            }
+            ws["!rows"] = rowHeights;
+
+            XLSX.utils.book_append_sheet(wb, ws, "TrackMyEnergy Report");
+            XLSX.writeFile(wb, fileBase + ".xlsx");
+        }
+
+        function exportTableData(format) {
+            var data = gatherExportPayload();
+            if (!data.appliances.length) return;
+
+            var fileBase = "TrackMyEnergy_" + data.generatedDate;
+            var isId = currentLang === "id";
+
+            if (format === "pdf") {
+                syncPrintMetadata();
+                document.title = fileBase;
+                window.print();
+                setTimeout(function() {
+                    document.title = translations[currentLang].docTitle;
+                }, 800);
+                return;
+            }
+
+            if (format === "json") {
+                var jsonPayload = {
+                    reportMetadata: {
+                        application: data.application,
+                        craftedBy: data.author,
+                        language: data.language,
+                        generatedDate: data.generatedDate,
+                        generatedTimestamp: data.generatedFormatted,
+                        plnTariffClass: data.plnClass,
+                        tariffRateRpPerKwh: data.tariffPerKwhRp
+                    },
+                    summaryTotals: data.totals,
+                    highestEnergyDriver: data.highestConsumer,
+                    appliances: data.appliances
+                };
+                var jsonBlob = new Blob([JSON.stringify(jsonPayload, null, 2)], { type: "application/json;charset=utf-8;" });
+                triggerDownload(jsonBlob, fileBase + ".json");
+                return;
+            }
+
+            if (format === "xlsx" && typeof XLSX !== "undefined") {
+                exportStyledExcel(data, fileBase);
+                return;
+            }
+
+            var headers = isId ? [
+                "ID Alat", "Nama Peralatan", "Jumlah", "Daya (W)",
+                "Pemakaian / Hari (Jam)", "Konsumsi / Hari (kWh)",
+                "Biaya Harian (Rp)", "Estimasi Biaya Bulanan (Rp)", "Kontribusi"
+            ] : [
+                "Appliance ID", "Appliance Name", "Quantity", "Power (W)",
+                "Usage / Day (Hrs)", "Consumption / Day (kWh)",
+                "Daily Cost (Rp)", "Est. Monthly Cost (Rp)", "Contribution"
+            ];
+
+            var aoa = [
+                ["TrackMyEnergy — PLN Electricity Energy Audit (Crafted by Baja)"],
+                [
+                    isId ? "Golongan PLN:" : "PLN Tariff Class:", data.plnClass,
+                    isId ? "Tarif (Rp/kWh):" : "Tariff (Rp/kWh):", data.tariffPerKwhRp,
+                    isId ? "Tanggal:" : "Generated:", data.generatedFormatted
+                ],
+                [],
+                headers
+            ];
+
+            data.appliances.forEach(function(r) {
+                aoa.push([
+                    r.id, r.name, r.qty, r.powerW, r.hoursPerDay,
+                    r.kwhPerDay, r.dailyCostRp, r.monthlyCostRp, r.contributionText
+                ]);
+            });
+
+            aoa.push([]);
+            aoa.push([
+                isId ? "TOTAL KEBUTUHAN LISTRIK" : "TOTAL ELECTRICITY REQUIREMENT", "",
+                data.totals.totalQty,
+                data.totals.totalPowerW,
+                data.totals.totalHours,
+                data.totals.totalDailyKwh,
+                data.totals.totalDailyCostRp,
+                data.totals.estMonthlyCostRp,
+                "100%"
+            ]);
+            aoa.push([
+                isId ? "ESTIMASI PROYEKSI TAHUNAN (12 BULAN)" : "PROJECTED ANNUAL COST (12 MONTHS)", "",
+                "", "", "", "", "",
+                data.totals.estAnnualCostRp,
+                ""
+            ]);
+
+            var csvLines = aoa.map(function(row) {
+                return row.map(function(cell) {
+                    var str = String(cell === null || cell === undefined ? "" : cell);
+                    if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1) {
+                        return '"' + str.replace(/"/g, '""') + '"';
+                    }
+                    return str;
+                }).join(",");
+            });
+            var csvBlob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            triggerDownload(csvBlob, fileBase + ".csv");
+        }
+
+        // --- 10. Calculator Add, Custom In-Site Clear All & Live Recalculate ---
+        function generateNextCustomCode() {
+            var existingCodes = {};
+            applianceCatalog.forEach(function(c) { existingCodes[c.code] = true; });
+            var num = 1;
+            while (existingCodes["CUST-" + String(num).padStart(2, "0")]) {
+                num++;
+            }
+            return "CUST-" + String(num).padStart(2, "0");
+        }
+
+        document.getElementById("btnAdd").addEventListener("click", function() {
+            var appInput = document.getElementById("ApplianceInput");
+            var hiddenSelect = document.getElementById("SelectedApplianceName");
+            var typedRaw = appInput ? appInput.value.trim() : "";
+
+            if (!typedRaw) {
+                showInSiteAlert(translations[currentLang].alertSelect);
+                return;
+            }
+
+            var inputNumberOfAppliance = document.getElementById("NumberOfAppliance");
+            var inputPower = document.getElementById("Power");
+            var inputUsagePerDay = document.getElementById("UsagePerDay");
+
+            var numVal = Number(inputNumberOfAppliance.value);
+            var powerVal = Number(inputPower.value);
+            var usageVal = Number(inputUsagePerDay.value);
+
+            if (numVal <= 0 || powerVal <= 0 || usageVal <= 0) {
+                showInSiteAlert(translations[currentLang].alertPositive);
+                return;
+            }
+
+            var matchedEntry = normalizeTypedInputToCurrentLang();
+            var entry = selectedCatalogEntry || matchedEntry || findCatalogEntryByQuery(appInput.value.trim());
+            var lockSets = getLockedSetsFromTable();
+
+            if (entry && isEntryLocked(entry, lockSets)) {
+                showInSiteAlert(translations[currentLang].alertAlreadyAdded);
+                if (appInput) appInput.value = "";
+                selectedCatalogEntry = null;
+                syncDropdownLockState();
+                return;
+            }
+
+            if (!entry) {
+                var pair = buildBilingualPair(typedRaw);
+                var newCode = generateNextCustomCode();
+                entry = registerCatalogEntry(newCode, pair.en || typedRaw, true, pair.en, pair.id);
+
+                var savedCustom = loadCustomCatalogFromStorage();
+                savedCustom.push({
+                    code: newCode,
+                    name: entry.en,
+                    en: entry.en,
+                    id: entry.id,
+                    watts: powerVal
+                });
+                saveCustomCatalogToStorage(savedCustom);
+
+                enrichCustomEntryTranslationAsync(entry);
+            }
+
+            if (window.spawnSparks) {
+                window.spawnSparks(this, 24);
+            }
+
+            insertApplianceRow({
+                id: entry.code,
+                origName: entry.origName,
+                en: entry.en,
+                idName: entry.id,
+                qty: numVal,
+                power: powerVal,
+                usage: usageVal
+            });
+
+            selectedCatalogEntry = null;
+            if (appInput) appInput.value = "";
+            if (hiddenSelect) hiddenSelect.selectedIndex = 0;
+
+            syncDropdownLockState();
+            recalculate();
+
+            inputNumberOfAppliance.value = "";
+            inputPower.value = "";
+            inputPower.classList.remove("is-suggested");
+            delete inputPower.dataset.suggestedWatts;
+            updateEditableBadge(null);
+            inputUsagePerDay.value = "";
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", function() {
+            var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            if (!tableBody || tableBody.rows.length === 0) return;
+
+            var t = translations[currentLang];
+            showInSiteConfirm(t.confirmClearTitle, t.confirmClear, t.modalConfirmClear, function() {
+                tableBody.innerHTML = "";
+                syncDropdownLockState();
+                recalculate();
+            });
+        });
+
+        function recalculate(skipSave) {
+            var tableBody = document.getElementById("selectedTable").getElementsByTagName("tbody")[0];
+            var rows = tableBody.rows;
+            var currentTariff = Math.max(0, Number(document.getElementById("ParamTarifListrik").value) || 0);
+
+            var totalNumOfAppliance = 0;
+            var totalPower = 0;
+            var totalUsagePerDay = 0;
+            var totalConsumption = 0;
+            var totalDailyCost = 0;
+            var totalEstimatedMonthlyCost = 0;
+
+            var rowDailyCosts = [];
+
+            for (var i = 0; i < rows.length; i++) {
+                var numOfAppliance = Number(rows[i].cells[2].innerText.replace(/,/g, '')) || 0;
+                var power = Number(rows[i].cells[3].innerText.replace(/,/g, '')) || 0;
+                var usagePerDay = Number(rows[i].cells[4].innerText.replace(/,/g, '')) || 0;
+
+                var consumptionPerDay = (numOfAppliance * power * usagePerDay) / 1000;
+                var dailyCost = consumptionPerDay * currentTariff;
+                var estimatedMonthlyCost = dailyCost * 30;
+
+                rows[i].cells[5].innerText = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(consumptionPerDay);
+                rows[i].cells[6].innerText = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(dailyCost));
+                rows[i].cells[7].innerText = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(estimatedMonthlyCost));
+
+                rowDailyCosts.push(dailyCost);
+
+                totalNumOfAppliance += numOfAppliance;
+                totalPower += power;
+                totalUsagePerDay += usagePerDay;
+                totalConsumption += consumptionPerDay;
+                totalDailyCost += dailyCost;
+                totalEstimatedMonthlyCost += estimatedMonthlyCost;
+            }
+
+            var totalContribution = 0;
+            var breakdownItems = [];
+
+            for (var i = 0; i < rows.length; i++) {
+                var contributionPctg = totalDailyCost > 0 ? (rowDailyCosts[i] / totalDailyCost) * 100 : 0;
+                rows[i].cells[8].innerText = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(contributionPctg) + "%";
+                totalContribution += contributionPctg;
+
+                breakdownItems.push({
+                    name: rows[i].cells[1].innerText,
+                    pct: contributionPctg
+                });
+            }
+
+            renderBreakdownBar(breakdownItems);
+
+            document.getElementById("FTotalNumOfAppliance").value = rows.length > 0 ? totalNumOfAppliance : "";
+            document.getElementById("FTotalPower").value = rows.length > 0 ? new Intl.NumberFormat('en-US').format(totalPower) : "";
+            document.getElementById("FTotalUsagePerDay").value = rows.length > 0 ? totalUsagePerDay : "";
+            document.getElementById("FTotalConsumptionPerDay").value = rows.length > 0 ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(totalConsumption) : "";
+            document.getElementById("FTotalDailyCost").value = rows.length > 0 ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(totalDailyCost)) : "";
+            document.getElementById("FEstimatedMonthlyCost").value = rows.length > 0 ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(totalEstimatedMonthlyCost)) : "";
+            document.getElementById("FContribution").value = rows.length > 0 ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(totalContribution)) + "%" : "";
+
+            document.getElementById("TotalPower").value = new Intl.NumberFormat('en-US').format(totalPower);
+            document.getElementById("TotalConsumption").value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(totalConsumption);
+            document.getElementById("TotalDailyCost").value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(totalDailyCost));
+            document.getElementById("EstMonthlyCost").value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(totalEstimatedMonthlyCost));
+
+            var btnClear = document.getElementById("btnClearAll");
+            if (btnClear) {
+                btnClear.disabled = rows.length === 0;
+            }
+
+            var btnExport = document.getElementById("btnExportMenu");
+            if (btnExport) {
+                btnExport.disabled = rows.length === 0;
+            }
+
+            if (!skipSave) {
+                saveStateToStorage();
+            }
+        }
+
+        // Restore saved appliances & PLN tariff on initial page load
+        loadStateFromStorage();
+    </script>
+}
